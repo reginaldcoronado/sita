@@ -6,6 +6,13 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.3.0] — 2026-12-10 (Voice Input, Spoken Reminder Alarms & Medicine Dose History Log)
+
+### Added
+* Tap-to-Speak voice dictation (`🎤 Speak`) on the **Today** task input and **Sticky Notepad** (`SpeechRecognition` with graceful fallback).
+* Spoken reminder voice (`🔊 Voice On/Off` + `🔊 Read`) using `window.speechSynthesis` so alarms and sticky notes can be read aloud hands-free.
+* **Medicine & Routine Dose History Log** (`sita_dose_log_v1`) with `🔥 Streak` badges, automatic check-off timestamps, and a 1-click **🖨️ Print Log** stylesheet.
+
 ## [v1.2.0] — 2026-12-10 (Recurring Tasks & Daily Medicine Alarms)
 
 ### Added

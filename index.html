@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SiTa v1.2.0 — Easy Tasks, Medicine Reminders, Infinite Calendar & Sticky Notes</title>
-  <meta name="description" content="Eye-friendly, Grade-1 simple recurring task manager, medicine alarm clock, infinite calendar, sticky notepad, and offline PWA." />
-  <meta property="og:title" content="SiTa v1.2.0 — Easy Tasks, Recurring Reminders, Calendar & Clock" />
+  <title>SiTa v1.3.0 — Voice Tasks, Medicine Dose Log, Infinite Calendar & Sticky Notes</title>
+  <meta name="description" content="Eye-friendly, Grade-1 simple voice-enabled recurring task manager, medicine dose history log, alarm clock, infinite calendar, sticky notepad, and offline PWA." />
+  <meta property="og:title" content="SiTa v1.3.0 — Voice Tasks, Medicine Dose Log & Calendar" />
   <meta property="og:url" content="https://sita-dxk.pages.dev/" />
   <meta name="theme-color" content="#faf8f5" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -133,6 +133,11 @@
     }
     .btn-primary:hover { opacity: 0.92; background: var(--primary); }
     .btn-danger { border-color: var(--danger); color: var(--danger); }
+    .btn-listening {
+      background: var(--danger) !important;
+      color: #ffffff !important;
+      border-color: var(--danger) !important;
+    }
     .btn-sm { min-height: 44px; padding: 0.35rem 0.7rem; font-size: 0.9rem; }
 
     /* MAIN CONTAINER */
@@ -151,7 +156,7 @@
 
     h1, h2, h3 { margin: 0 0 0.65rem 0; line-height: 1.25; }
 
-    /* TOAST FEEDBACK BANNER (FOR RECURRING TASK ROLLOVER) */
+    /* TOAST FEEDBACK BANNER */
     .toast-banner {
       display: none;
       background: var(--success);
@@ -214,7 +219,7 @@
       flex: 1 1 165px;
     }
 
-    /* TASK ITEMS & RECURRING BADGES */
+    /* TASK ITEMS & BADGES */
     .task-item {
       display: flex;
       align-items: center;
@@ -252,6 +257,16 @@
       background: var(--surface-alt);
       border: 1.5px solid var(--primary);
       color: var(--primary);
+      border-radius: 999px;
+      padding: 0.05rem 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .streak-badge {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--warning);
+      color: var(--warning);
       border-radius: 999px;
       padding: 0.05rem 0.55rem;
       font-size: 0.8rem;
@@ -356,6 +371,13 @@
       text-align: center;
     }
 
+    /* PRINT DOSE LOG SHEET */
+    @media print {
+      .topbar, .nav-bar, .btn, .input-row, .alarm-modal { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0; }
+      .card { border: 1px solid #000000; box-shadow: none; }
+    }
+
     /* SMARTWATCH COMPACT MODE (<= 340px) */
     @media (max-width: 340px) {
       .container { padding: 0.5rem; }
@@ -372,13 +394,14 @@
   <header class="topbar">
     <div class="brand">
       <span>🌟 SiTa</span>
-      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.2.0</span>
+      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.3.0</span>
       <button type="button" class="live-pill" id="headerClockBtn" onclick="switchView('clock')" title="Open Clock & Alarms">--:--</button>
     </div>
 
-    <div class="eye-controls" role="group" aria-label="Eye Comfort Controls">
+    <div class="eye-controls" role="group" aria-label="Eye & Voice Comfort Controls">
       <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
       <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
+      <button type="button" class="btn btn-sm" id="voiceToggleBtn" onclick="toggleSpeakAloud()" aria-label="Toggle Spoken Alarms">🔊 Voice On</button>
       <button type="button" class="btn btn-sm btn-primary" onclick="openHowToModal()" aria-label="Open Quick Instructions">❓ How-To</button>
       <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
     </div>
@@ -386,17 +409,18 @@
 
   <main class="container">
 
-    <!-- FRIENDLY CONFIRMATION TOAST (E.G. MEDICINE ROLLED OVER TO TOMORROW) -->
+    <!-- FRIENDLY CONFIRMATION TOAST -->
     <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
     <!-- =========================================================
-         TAB 1: TODAY (ONE-TIME & RECURRING TASKS + MEDICINE PRESET)
+         TAB 1: TODAY (VOICE + RECURRING MEDICINE + DOSE HISTORY LOG)
          ========================================================= -->
     <section id="view-today" class="view active" aria-label="Today Tasks">
       <div class="card">
         <h2>✅ What Should We Do Today?</h2>
         <div class="input-row">
-          <input type="text" id="taskInput" placeholder="e.g., 💊 Take morning medicine, Pay bills..." aria-label="New task name" />
+          <input type="text" id="taskInput" placeholder="Type or tap Speak (e.g., 💊 Take morning medicine)..." aria-label="New task name" />
+          <button type="button" class="btn voice-only-btn" id="micTaskBtn" onclick="startVoiceInput('taskInput', 'micTaskBtn')" style="display:none;" aria-label="Speak your task">🎤 Speak</button>
           <select id="taskRepeatInput" aria-label="How often should this repeat?">
             <option value="none">🔁 Once</option>
             <option value="daily">🔁 Every Day</option>
@@ -417,7 +441,7 @@
         </div>
 
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-          <span id="todaySummary" style="font-weight:700;color:var(--text-muted);">0 tasks left</span>
+          <span id="todaySummary" style="font-weight:700;color:var(--text-muted);">0 tasks active</span>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="exportBackup()">💾 Save Backup</button>
             <label class="btn btn-sm" style="cursor:pointer;">📂 Load <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
@@ -426,6 +450,20 @@
       </div>
 
       <div id="taskList"></div>
+
+      <!-- MEDICINE & ROUTINE DOSE HISTORY LOG (FOR DOCTOR VISITS / PEACE OF MIND) -->
+      <details class="card" id="doseLogDrawer">
+        <summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;">
+          <span>📋 Medicine &amp; Routine Dose History Log (<span id="doseLogCount">0</span>)</span>
+        </summary>
+        <div style="margin-top:0.75rem;">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+            <button type="button" class="btn btn-sm" onclick="window.print()">🖨️ Print Log</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearDoseLog()">🗑️ Clear Log</button>
+          </div>
+          <div id="doseLogList"></div>
+        </div>
+      </details>
 
       <!-- COLLAPSIBLE EXTRA TOOLS (EMAIL TRIAGE) -->
       <details class="card">
@@ -440,7 +478,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: INFINITE CALENDAR (SHOWS RECURRING ROUTINES TOO)
+         TAB 2: INFINITE CALENDAR
          ========================================================= -->
     <section id="view-calendar" class="view" aria-label="Infinite Calendar">
       <div class="card">
@@ -488,7 +526,7 @@
           <div class="big-clock-date" id="bigClockDate">Loading date...</div>
           <div style="margin-top:0.65rem;display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="toggle24Hour()" id="hourFmtBtn">🕒 12-Hour</button>
-            <button type="button" class="btn btn-sm" onclick="testAlarmSound()">🔔 Test Chime</button>
+            <button type="button" class="btn btn-sm" onclick="testAlarmSound()">🔔 Test Chime &amp; Voice</button>
           </div>
         </div>
 
@@ -517,7 +555,7 @@
          ========================================================= -->
     <section id="view-notes" class="view" aria-label="Notepad and Sticky Notes">
       <div class="card">
-        <h2>📝 Sticky Notepad (Links to Calendar & Alarms)</h2>
+        <h2>📝 Sticky Notepad (Voice + Calendar + Read-Aloud)</h2>
         <div class="input-row">
           <input type="text" id="noteTitleInput" placeholder="Note title (e.g., Medicine Dosage)..." />
           <select id="noteColorInput" aria-label="Sticky note color">
@@ -527,8 +565,11 @@
             <option value="pink">🩷 Rose Pink</option>
           </select>
         </div>
-        <textarea id="noteBodyInput" rows="3" style="width:100%;margin-bottom:0.6rem;" placeholder="Write your note or medicine instructions here..."></textarea>
         <div class="input-row">
+          <textarea id="noteBodyInput" rows="3" style="width:100%;" placeholder="Write or speak your note here..."></textarea>
+        </div>
+        <div class="input-row">
+          <button type="button" class="btn voice-only-btn" id="micNoteBtn" onclick="startVoiceInput('noteBodyInput', 'micNoteBtn')" style="display:none;" aria-label="Speak your sticky note">🎤 Speak Note</button>
           <input type="date" id="noteDateInput" aria-label="Optional calendar date" />
           <input type="time" id="noteTimeInput" aria-label="Optional alarm time" />
           <button type="button" class="btn btn-primary" onclick="addStickyNote()">📌 Pin Sticky Note</button>
@@ -564,7 +605,7 @@
   <div class="alarm-modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" onclick="if(event.target===this) closeHowToModal()">
     <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
-        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.2.0)</h2>
+        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.3.0)</h2>
         <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
       </div>
 
@@ -574,23 +615,23 @@
           <li><strong>Web Link (Any Browser):</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on your laptop, tablet, phone, or smartwatch browser.</li>
           <li><strong>Android / Desktop Chrome &amp; Edge:</strong> Tap <strong>📲 Install</strong> in the top bar (or browser menu → <em>Install App</em>) to put SiTa on your home screen.</li>
           <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon (<code>□↑</code>), scroll down, and tap <strong>Add to Home Screen</strong>.</li>
-          <li><strong>Eye Comfort:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong> for anti-glare themes, or <strong>🔍 A / A+ / A++</strong> to make all letters bigger.</li>
+          <li><strong>Eye &amp; Voice Comfort:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong>, <strong>🔍 A / A+ / A++</strong> for larger letters, or <strong>🔊 Voice On</strong> to hear reminders spoken aloud.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>2. 🔁 How Recurring Tasks &amp; Medicine Reminders Work</h3>
+        <h3>2. 🎤 Voice Input, Daily Medicine &amp; Dose History Log</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Set a Daily Medicine Routine:</strong> Type <em>"Take morning medicine"</em>, pick <strong>🔁 Every Day</strong>, pick an alarm time (or tap <strong>💊 + Morning Meds</strong>), and tap <strong>➕ Add</strong>.</li>
-          <li><strong>Auto-Next-Day Rollover:</strong> When you check off a repeating task today, SiTa celebrates and automatically moves it to tomorrow (or next week/month) while keeping your daily alarm active!</li>
-          <li><strong>📅 Calendar, ⏰ Clock &amp; 📝 Notes:</strong> Tap any future date on the Infinite Calendar to see repeating schedules, set daily alarms on the Clock tab, or pin color-coded Sticky Notes.</li>
+          <li><strong>Tap-to-Speak:</strong> Tap <strong>🎤 Speak</strong> next to the task or note box to dictate hands-free.</li>
+          <li><strong>Daily Medicine Routines:</strong> Tap <strong>💊 + Morning Meds</strong> or choose <strong>🔁 Every Day</strong>. Checking it off rolls it to tomorrow and saves an exact timestamp in <strong>📋 Medicine &amp; Routine Dose History Log</strong>!</li>
+          <li><strong>📅 Calendar, ⏰ Clock &amp; 📝 Notes:</strong> Browse any year forever, set daily spoken alarms, or tap <strong>🔊 Read</strong> on any Sticky Note.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
         <h3>3. 💾 How to Download Your Data or Offline App</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Save Your Tasks, Alarms &amp; Notes:</strong> On <strong>✅ Today</strong>, tap <strong>💾 Save Backup</strong> to save a <code>.json</code> file anywhere on your computer or phone. Tap <strong>📂 Load</strong> anytime to restore it.</li>
+          <li><strong>Save Your Data:</strong> On <strong>✅ Today</strong>, tap <strong>💾 Save Backup</strong> to save a <code>.json</code> file anywhere on your computer or phone. Tap <strong>📂 Load</strong> anytime to restore it.</li>
           <li><strong>Download Offline App:</strong> Visit <strong>github.com/reginaldcoronado/sita</strong>, click <strong>&lt;&gt; Code → Download ZIP</strong>, unzip it, and open <code>index.html</code> offline anytime.</li>
         </ul>
       </div>
@@ -608,6 +649,7 @@
       <h2 id="ringTitle">Reminder Alarm!</h2>
       <p id="ringDetail" style="font-size:1.1rem;font-weight:700;"></p>
       <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+        <button type="button" class="btn" onclick="readRingingAlarmAloud()">🔊 Read Aloud</button>
         <button type="button" class="btn" onclick="snoozeRingingAlarm()">💤 Snooze 5m</button>
         <button type="button" class="btn btn-primary" onclick="dismissRingingAlarm()">✅ I Got It!</button>
       </div>
@@ -619,12 +661,14 @@
        STATE & WHITE-LABEL LOCALSTORAGE
        ===================================================================== */
     const KEYS = {
-      tasks:  'sita_tasks_v1',
-      theme:  'sita_theme_v1',
-      scale:  'sita_font_scale_v1',
-      alarms: 'sita_alarms_v1',
-      notes:  'sita_notes_v1',
-      fmt24:  'sita_clock_24h_v1'
+      tasks:   'sita_tasks_v1',
+      theme:   'sita_theme_v1',
+      scale:   'sita_font_scale_v1',
+      alarms:  'sita_alarms_v1',
+      notes:   'sita_notes_v1',
+      fmt24:   'sita_clock_24h_v1',
+      doseLog: 'sita_dose_log_v1',
+      voiceOn: 'sita_voice_aloud_v1'
     };
 
     const REPEAT_LABELS = {
@@ -664,19 +708,19 @@
         const diffDays = Math.round((tDate - sDate) / 86400000);
         return diffDays >= 0 && diffDays % 7 === 0;
       }
-      if (repeat === 'monthly') {
-        return sd === td;
-      }
+      if (repeat === 'monthly') return sd === td;
       return false;
     }
 
     let state = {
-      tasks:  JSON.parse(localStorage.getItem(KEYS.tasks)  || '[]'),
-      alarms: JSON.parse(localStorage.getItem(KEYS.alarms) || '[]'),
-      notes:  JSON.parse(localStorage.getItem(KEYS.notes)  || '[]'),
-      theme:  localStorage.getItem(KEYS.theme) || 'light',
-      scale:  localStorage.getItem(KEYS.scale) || '1',
-      fmt24:  localStorage.getItem(KEYS.fmt24) === 'true',
+      tasks:   JSON.parse(localStorage.getItem(KEYS.tasks)   || '[]'),
+      alarms:  JSON.parse(localStorage.getItem(KEYS.alarms)  || '[]'),
+      notes:   JSON.parse(localStorage.getItem(KEYS.notes)   || '[]'),
+      doseLog: JSON.parse(localStorage.getItem(KEYS.doseLog) || '[]'),
+      theme:   localStorage.getItem(KEYS.theme) || 'light',
+      scale:   localStorage.getItem(KEYS.scale) || '1',
+      fmt24:   localStorage.getItem(KEYS.fmt24) === 'true',
+      voiceOn: localStorage.getItem(KEYS.voiceOn) !== 'false',
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: todayISO(),
@@ -684,9 +728,10 @@
     };
 
     function saveAll() {
-      localStorage.setItem(KEYS.tasks,  JSON.stringify(state.tasks));
-      localStorage.setItem(KEYS.alarms, JSON.stringify(state.alarms));
-      localStorage.setItem(KEYS.notes,  JSON.stringify(state.notes));
+      localStorage.setItem(KEYS.tasks,   JSON.stringify(state.tasks));
+      localStorage.setItem(KEYS.alarms,  JSON.stringify(state.alarms));
+      localStorage.setItem(KEYS.notes,   JSON.stringify(state.notes));
+      localStorage.setItem(KEYS.doseLog, JSON.stringify(state.doseLog));
     }
 
     let toastTimer = null;
@@ -699,12 +744,68 @@
     }
 
     /* =====================================================================
+       VOICE INPUT (SPEECH-TO-TEXT) & READ-ALOUD (TEXT-TO-SPEECH)
+       ===================================================================== */
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      document.querySelectorAll('.voice-only-btn').forEach(btn => btn.style.display = 'inline-flex');
+    }
+
+    function startVoiceInput(targetInputId, btnId) {
+      if (!SpeechRec) return;
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(targetInputId);
+      const origText = btn.textContent;
+      try {
+        const rec = new SpeechRec();
+        rec.lang = navigator.language || 'en-US';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        btn.classList.add('btn-listening');
+        btn.textContent = '🔴 Listening...';
+        rec.onresult = (event) => {
+          const spoken = event.results[0][0].transcript.trim();
+          input.value = input.value ? (input.value + ' ' + spoken) : spoken;
+          showToast(`🎤 Heard: "${spoken}"`);
+        };
+        rec.onerror = () => showToast('⚠️ Could not hear clearly — try tapping Speak again.');
+        rec.onend = () => {
+          btn.classList.remove('btn-listening');
+          btn.textContent = origText;
+        };
+        rec.start();
+      } catch (e) {
+        btn.classList.remove('btn-listening');
+        btn.textContent = origText;
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function toggleSpeakAloud() {
+      state.voiceOn = !state.voiceOn;
+      localStorage.setItem(KEYS.voiceOn, String(state.voiceOn));
+      applyEyeSettings();
+      if (state.voiceOn) speakText('Voice reminders turned on.');
+    }
+
+    /* =====================================================================
        EYE-FRIENDLY THEME & TEXT MAGNIFIER
        ===================================================================== */
     function applyEyeSettings() {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-scale', state.scale);
       document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+      document.getElementById('voiceToggleBtn').textContent = state.voiceOn ? '🔊 Voice On' : '🔇 Voice Off';
       document.getElementById('meta-theme-color').setAttribute('content', state.theme === 'dark' ? '#111318' : '#faf8f5');
       const labels = { '1': 'A', '1.2': 'A+', '1.4': 'A++' };
       document.getElementById('scaleLabel').textContent = labels[state.scale] || 'A';
@@ -735,14 +836,14 @@
       if (name === 'calendar') renderCalendar();
       if (name === 'clock') renderAlarms();
       if (name === 'notes') renderNotes();
-      if (name === 'today') renderTasks();
+      if (name === 'today') { renderTasks(); renderDoseLog(); }
     }
 
     function openHowToModal() { document.getElementById('howToModal').classList.add('ringing'); }
     function closeHowToModal() { document.getElementById('howToModal').classList.remove('ringing'); }
 
     /* =====================================================================
-       TASKS (WITH DAILY / WEEKLY / MONTHLY RECURRING ROLLOVER)
+       TASKS + RECURRING MEDICINE STREAKS & DOSE HISTORY LOG
        ===================================================================== */
     function quickFillMedicine(label, timeStr) {
       document.getElementById('taskInput').value = label;
@@ -768,6 +869,7 @@
         dueDate: dateVal,
         time: timeVal || '',
         repeat: repeatVal,
+        streak: 0,
         completed: false,
         category: repeatVal !== 'none' ? 'Routine' : 'General'
       });
@@ -791,6 +893,38 @@
       renderTasks();
     }
 
+    function logDoseCompletion(title) {
+      const now = new Date();
+      state.doseLog.unshift({
+        id: 'd_' + Date.now(),
+        title,
+        date: todayISO(),
+        takenAt: formatClock(now, false)
+      });
+      if (state.doseLog.length > 200) state.doseLog.length = 200;
+    }
+
+    function clearDoseLog() {
+      state.doseLog = [];
+      saveAll();
+      renderDoseLog();
+    }
+
+    function renderDoseLog() {
+      document.getElementById('doseLogCount').textContent = state.doseLog.length;
+      const box = document.getElementById('doseLogList');
+      if (!state.doseLog.length) {
+        box.innerHTML = `<p style="color:var(--text-muted);font-weight:600;margin:0;">No doses or routines checked off yet. When you check off a daily medicine or routine task, the exact timestamp appears here!</p>`;
+        return;
+      }
+      box.innerHTML = state.doseLog.slice(0, 30).map(item => `
+        <div class="task-item" style="padding:0.55rem 0.75rem;">
+          <strong>✅ ${escapeHtml(item.title)}</strong>
+          <span class="task-meta">📅 ${escapeHtml(item.date)} • ⏰ ${escapeHtml(item.takenAt)}</span>
+        </div>
+      `).join('');
+    }
+
     function toggleTask(id) {
       const t = state.tasks.find(x => x.id === id);
       if (!t) return;
@@ -798,14 +932,18 @@
       if (t.repeat && t.repeat !== 'none' && !t.completed) {
         const nextDate = addIntervalISO(t.dueDate, t.repeat);
         t.dueDate = nextDate;
+        t.streak = (t.streak || 0) + 1;
         t.completed = false;
-        showToast(`🎉 Great job! "${t.title}" scheduled next for ${nextDate}.`);
+        logDoseCompletion(t.title);
+        showToast(`🎉 Logged "${t.title}"! Streak: ${t.streak} • Next: ${nextDate}`);
       } else {
         t.completed = !t.completed;
+        if (t.completed) logDoseCompletion(t.title);
       }
 
       saveAll();
       renderTasks();
+      renderDoseLog();
     }
 
     function deleteTask(id) {
@@ -826,6 +964,7 @@
         dueDate: todayISO(),
         time: '',
         repeat: 'none',
+        streak: 0,
         completed: false,
         category: 'Email'
       });
@@ -848,6 +987,9 @@
         const rep = t.repeat && t.repeat !== 'none'
           ? `<span class="repeat-badge">🔁 ${REPEAT_LABELS[t.repeat] || t.repeat}</span>`
           : '';
+        const streakTag = (t.streak && t.streak > 0)
+          ? `<span class="streak-badge">🔥 ${t.streak} Streak</span>`
+          : '';
         const timeTag = t.time ? `<span>⏰ ${escapeHtml(t.time)}</span>` : '';
         return `
           <div class="task-item ${t.completed ? 'done' : ''}">
@@ -859,6 +1001,7 @@
                   <span>📅 Next: ${escapeHtml(t.dueDate || todayISO())}</span>
                   ${timeTag}
                   ${rep}
+                  ${streakTag}
                 </div>
               </div>
             </div>
@@ -869,7 +1012,7 @@
     }
 
     /* =====================================================================
-       INFINITE CALENDAR (PROJECTS RECURRING TASKS & ALARMS INTO INFINITY)
+       INFINITE CALENDAR
        ===================================================================== */
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const DOWS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -914,6 +1057,7 @@
         dueDate: state.selectedDate,
         time: time || '',
         repeat,
+        streak: 0,
         completed: false,
         category: 'Calendar'
       });
@@ -978,7 +1122,7 @@
     }
 
     /* =====================================================================
-       LIVE CLOCK & DAILY / WEEKLY / MONTHLY REMINDER ALARMS
+       LIVE CLOCK & SPOKEN REMINDER ALARMS
        ===================================================================== */
     function formatClock(dateObj, includeSeconds) {
       let h = dateObj.getHours();
@@ -1017,7 +1161,10 @@
       } catch (e) {}
     }
 
-    function testAlarmSound() { playChime(); }
+    function testAlarmSound() {
+      playChime();
+      if (state.voiceOn) setTimeout(() => speakText('Reminder: Time to take your medicine!'), 750);
+    }
 
     function addAlarm() {
       const label  = document.getElementById('alarmLabelInput').value.trim() || 'Reminder';
@@ -1069,7 +1216,13 @@
       }).join('');
     }
 
+    function readRingingAlarmAloud() {
+      const title = document.getElementById('ringTitle').textContent;
+      speakText('Reminder: ' + title);
+    }
+
     function dismissRingingAlarm() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       document.getElementById('alarmModal').classList.remove('ringing');
       state.ringingAlarmId = null;
     }
@@ -1111,6 +1264,7 @@
           state.ringingAlarmId = a.id;
           saveAll();
           playChime();
+          if (state.voiceOn) setTimeout(() => speakText('Reminder: ' + a.label), 750);
           document.getElementById('ringTitle').textContent  = a.label;
           document.getElementById('ringDetail').textContent = `📅 ${curDate} at ${a.time}`;
           document.getElementById('alarmModal').classList.add('ringing');
@@ -1119,7 +1273,7 @@
     }
 
     /* =====================================================================
-       BUILT-IN NOTEPAD & STICKY NOTES
+       BUILT-IN NOTEPAD & STICKY NOTES (WITH READ-ALOUD BUTTON)
        ===================================================================== */
     function addStickyNote() {
       const title = document.getElementById('noteTitleInput').value.trim() || 'Quick Note';
@@ -1150,6 +1304,11 @@
       renderNotes();
     }
 
+    function readNoteAloud(id) {
+      const n = state.notes.find(x => x.id === id);
+      if (n) speakText(`${n.title}. ${n.body}`);
+    }
+
     function deleteNote(id) {
       state.notes = state.notes.filter(n => n.id !== id);
       saveAll();
@@ -1168,9 +1327,12 @@
             <div style="font-weight:900;font-size:1.05rem;margin-bottom:0.35rem;">📌 ${escapeHtml(n.title)}</div>
             <div style="white-space:pre-wrap;font-weight:600;">${escapeHtml(n.body)}</div>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-top:0.5rem;border-top:1px solid rgba(0,0,0,0.15);padding-top:0.45rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;margin-top:0.5rem;border-top:1px solid rgba(0,0,0,0.15);padding-top:0.45rem;flex-wrap:wrap;">
             <span style="font-size:0.8rem;font-weight:800;">${n.date ? '📅 ' + escapeHtml(n.date) + (n.time ? ' ⏰ ' + escapeHtml(n.time) : '') : 'Pinned Note'}</span>
-            <button type="button" class="btn btn-sm" style="background:#ffffff;color:#18181b;" onclick="deleteNote('${n.id}')" aria-label="Delete note">🗑️</button>
+            <div style="display:flex;gap:0.35rem;">
+              <button type="button" class="btn btn-sm" style="background:#ffffff;color:#18181b;" onclick="readNoteAloud('${n.id}')" aria-label="Read note aloud">🔊 Read</button>
+              <button type="button" class="btn btn-sm" style="background:#ffffff;color:#18181b;" onclick="deleteNote('${n.id}')" aria-label="Delete note">🗑️</button>
+            </div>
           </div>
         </article>
       `).join('');
@@ -1180,7 +1342,7 @@
        SAVE-ANYWHERE BACKUP & RESTORE
        ===================================================================== */
     async function exportBackup() {
-      const payload = JSON.stringify({ version: '1.2.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
+      const payload = JSON.stringify({ version: '1.3.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
       if (window.showSaveFilePicker) {
         try {
           const handle = await window.showSaveFilePicker({
@@ -1207,11 +1369,13 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data.tasks))  state.tasks  = data.tasks;
-          if (Array.isArray(data.alarms)) state.alarms = data.alarms;
-          if (Array.isArray(data.notes))  state.notes  = data.notes;
+          if (Array.isArray(data.tasks))   state.tasks   = data.tasks;
+          if (Array.isArray(data.alarms))  state.alarms  = data.alarms;
+          if (Array.isArray(data.notes))   state.notes   = data.notes;
+          if (Array.isArray(data.doseLog)) state.doseLog = data.doseLog;
           saveAll();
           renderTasks();
+          renderDoseLog();
           renderCalendar();
           renderAlarms();
           renderNotes();
@@ -1256,6 +1420,7 @@
 
     applyEyeSettings();
     renderTasks();
+    renderDoseLog();
     renderCalendar();
     renderAlarms();
     renderNotes();
