@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SiTa v1.6.0 — Battery Guardian, Maps/Satellite Navigator, Cross-Device Sync, AI & Calendar</title>
-  <meta name="description" content="Eye-friendly, Grade-1 simple voice & AI-parsed task manager with Smart Battery Guardian (30% alerts + 10% chime), Maps & Satellite indoor/outdoor meeting reminders, cross-device sync, Pomodoro timer, medicine dose log, and offline PWA." />
-  <meta property="og:title" content="SiTa v1.6.0 — Smart Battery Guardian, Maps Navigator & AI Tasks" />
+  <title>SiTa v1.6.0 — Battery Watchdog, Maps/Room Navigator, Sync, AI, Voice & Calendar</title>
+  <meta name="description" content="Eye-friendly, Grade-1 simple mobile & tablet PWA with toggleable 30%-to-10% battery recharge alerts, floor/room & Maps/Satellite contact navigator, voice & AI tasks, Pomodoro timer, medicine dose log, and infinite calendar." />
+  <meta property="og:title" content="SiTa v1.6.0 — Mobile Battery Watchdog, Maps Navigator & Smart Tasks" />
   <meta property="og:url" content="https://sita-dxk.pages.dev/" />
   <meta name="theme-color" content="#faf8f5" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -90,7 +90,7 @@
       align-items: center;
       gap: 0.45rem;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       flex-wrap: wrap;
     }
 
@@ -98,16 +98,11 @@
       background: var(--surface-alt);
       border: 2px solid var(--border);
       border-radius: 999px;
-      padding: 0.2rem 0.7rem;
-      font-weight: 800;
-      font-size: 0.9rem;
+      padding: 0.25rem 0.7rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-    }
-
-    .live-pill.low-batt {
-      border-color: var(--danger);
-      color: var(--danger);
+      font-size: 0.9rem;
     }
 
     .eye-controls {
@@ -141,6 +136,7 @@
     }
     .btn-primary:hover { opacity: 0.92; background: var(--primary); }
     .btn-danger { border-color: var(--danger); color: var(--danger); }
+    .btn-warning { border-color: var(--warning); color: var(--warning); }
     .btn-listening {
       background: var(--danger) !important;
       color: #ffffff !important;
@@ -164,7 +160,7 @@
 
     h1, h2, h3 { margin: 0 0 0.65rem 0; line-height: 1.25; }
 
-    /* TOAST FEEDBACK BANNER */
+    /* TOAST & BATTERY ALERT BANNERS */
     .toast-banner {
       display: none;
       background: var(--success);
@@ -175,9 +171,9 @@
       margin-bottom: 0.85rem;
       text-align: center;
     }
+    .toast-banner.show { display: block; }
     .toast-banner.warn { background: var(--warning); }
     .toast-banner.crit { background: var(--danger); }
-    .toast-banner.show { display: block; }
 
     /* GRADE-1 BIG TAB BAR */
     .nav-bar {
@@ -385,7 +381,7 @@
     .sticky-blue   { background: #bae6fd; }
     .sticky-pink   { background: #fbcfe8; }
 
-    /* MODAL BACKDROP (ALARM, HOW-TO, BATTERY & SYNC) */
+    /* MODAL BACKDROP */
     .alarm-modal {
       display: none;
       position: fixed;
@@ -434,15 +430,15 @@
       <span>🌟 SiTa</span>
       <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.6.0</span>
       <button type="button" class="live-pill" id="headerClockBtn" onclick="switchView('clock')" title="Open Clock, Pomodoro & Alarms">--:--</button>
-      <button type="button" class="live-pill" id="headerBattPill" onclick="openBatteryModal()" title="Smart Battery Guardian Settings">🔋 --%</button>
+      <span class="live-pill" id="batteryHeaderPill" style="display:none;" title="Device Battery Level">🔋 --%</span>
     </div>
 
-    <div class="eye-controls" role="group" aria-label="Eye, Voice, Battery, Maps & Sync Controls">
+    <div class="eye-controls" role="group" aria-label="Eye, Voice, Battery, Navigation & Sync Controls">
       <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
       <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
       <button type="button" class="btn btn-sm" id="voiceToggleBtn" onclick="toggleSpeakAloud()" aria-label="Toggle Spoken Alarms">🔊 Voice On</button>
-      <button type="button" class="btn btn-sm" id="battToggleBtn" onclick="toggleBatteryGuard()" aria-label="Toggle Battery Recharge Reminders">🔋 Guard On</button>
-      <button type="button" class="btn btn-sm" id="navToggleBtn" onclick="toggleMapNavGuide()" aria-label="Toggle Maps and Room Meeting Navigator">🗺️ Nav On</button>
+      <button type="button" class="btn btn-sm" id="batteryToggleBtn" onclick="toggleBatteryWatch()" aria-label="Toggle 30% to 10% Battery Recharge Reminders">🔋 Battery On</button>
+      <button type="button" class="btn btn-sm" id="navAssistToggleBtn" onclick="toggleNavAssist()" aria-label="Toggle Room and Maps Navigator">🗺️ Nav On</button>
       <button type="button" class="btn btn-sm" onclick="openSyncModal()" aria-label="Sync Tasks and Alarms to Another Device">📲 Sync</button>
       <button type="button" class="btn btn-sm btn-primary" onclick="openHowToModal()" aria-label="Open Quick Instructions">❓ How-To</button>
       <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
@@ -451,17 +447,17 @@
 
   <main class="container">
 
-    <!-- FRIENDLY CONFIRMATION / BATTERY ALERT TOAST -->
+    <!-- FRIENDLY CONFIRMATION & BATTERY ALERT BANNER -->
     <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
     <!-- =========================================================
-         TAB 1: TODAY (AI + VOICE + LOCATION/MAPS + MEDICINE LOG)
+         TAB 1: TODAY (SITA LITE AI + VOICE + ROOM/MAPS NAV + DOSE LOG)
          ========================================================= -->
     <section id="view-today" class="view active" aria-label="Today Tasks">
       <div class="card">
         <h2>✅ What Should We Do Today?</h2>
         <div class="input-row">
-          <input type="text" id="taskInput" placeholder='Try "Team meeting Floor 3 Room 302 at 2pm" or tap 🎤 Speak...' aria-label="New task or meeting name" />
+          <input type="text" id="taskInput" placeholder='Try "Meeting Room 304 tomorrow at 2pm" or 🎤 Speak...' aria-label="New task name" />
           <button type="button" class="btn voice-only-btn" id="micTaskBtn" onclick="startVoiceInput('taskInput', 'micTaskBtn')" style="display:none;" aria-label="Speak your task">🎤 Speak</button>
           <select id="taskRepeatInput" aria-label="How often should this repeat?">
             <option value="none">🔁 Once</option>
@@ -471,30 +467,22 @@
           </select>
         </div>
 
+        <!-- OPTIONAL LOCATION / FLOOR / ROOM / CONTACT ADDRESS ROW (SHOWN WHEN NAV ASSIST IS ON) -->
+        <div class="input-row" id="taskLocationRow">
+          <input type="text" id="taskLocationInput" placeholder="📍 Optional Floor, Room, or Street Address..." aria-label="Floor, room, or street address" />
+          <select id="taskContactPicker" onchange="applyContactToLocation('taskContactPicker', 'taskLocationInput')" aria-label="Pick from saved contacts or places">
+            <option value="">📇 Pick Saved Contact / Place...</option>
+          </select>
+        </div>
+
         <div class="input-row">
           <input type="date" id="taskDateInput" aria-label="Start date" />
           <input type="time" id="taskTimeInput" aria-label="Optional alarm time" title="Optional alarm time" />
-          <select id="taskLocTypeInput" onchange="toggleTaskLocationFields()" aria-label="Meeting location type">
-            <option value="none">📍 No Location</option>
-            <option value="indoor">🚪 Next Room / Floor</option>
-            <option value="outdoor">🗺️ Street Address / Contact</option>
-          </select>
+          <button type="button" class="btn btn-primary" onclick="addTask()">➕ Add</button>
         </div>
 
-        <!-- CONDITIONAL INDOOR ROOM/FLOOR OR CONTACT/ADDRESS PICKER -->
-        <div class="input-row" id="taskIndoorRow" style="display:none;">
-          <input type="text" id="taskIndoorDetailInput" placeholder="e.g., Next Room (Conf Room B) or Floor 4, Suite 410..." aria-label="Room or floor details" />
-        </div>
-
-        <div class="input-row" id="taskOutdoorRow" style="display:none;">
-          <select id="taskContactSelect" onchange="fillAddressFromContact()" aria-label="Pick saved contact address">
-            <option value="">📇 Pick Saved Contact Address...</option>
-          </select>
-          <input type="text" id="taskAddressInput" placeholder="Or type street address / place (e.g., 123 Main St, Los Angeles)..." aria-label="Street address or place" />
-        </div>
-
-        <div class="input-row">
-          <button type="button" class="btn btn-primary" onclick="addTask()">➕ Add Task / Meeting</button>
+        <!-- ONE-TAP MEDICINE / DAILY ROUTINE QUICK-FILL -->
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.75rem;">
           <button type="button" class="btn btn-sm" onclick="quickFillMedicine('💊 Take Morning Medicine', '08:00')">💊 + Morning Meds (8 AM)</button>
           <button type="button" class="btn btn-sm" onclick="quickFillMedicine('💊 Take Evening Medicine', '20:00')">💊 + Evening Meds (8 PM)</button>
         </div>
@@ -502,9 +490,9 @@
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between;">
           <span id="todaySummary" style="font-weight:700;color:var(--text-muted);">0 tasks active</span>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" onclick="openSyncModal()">📲 Sync</button>
+            <button type="button" class="btn btn-sm" onclick="openSyncModal()">📲 Sync Link</button>
             <button type="button" class="btn btn-sm" onclick="window.print()">🖨️ Print</button>
-            <button type="button" class="btn btn-sm" onclick="exportBackup()">💾 Backup</button>
+            <button type="button" class="btn btn-sm" onclick="exportBackup()">💾 Save Backup</button>
             <label class="btn btn-sm" style="cursor:pointer;">📂 Load <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
           </div>
         </div>
@@ -512,19 +500,37 @@
 
       <div id="taskList"></div>
 
-      <!-- ADDRESS CONTACTS DIRECTORY FOR MAPS & SATELLITE MEETINGS -->
+      <!-- SAVED ADDRESS CONTACTS & PLACES DRAWER (FOR MAPS / SATELLITE & ROOM NAV) -->
       <details class="card" id="contactsDrawer">
         <summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;">
-          <span>📇 Address Contacts &amp; Saved Places (<span id="contactCount">0</span>)</span>
+          <span>📇 Saved Address Contacts &amp; Places (<span id="contactsCount">0</span>)</span>
         </summary>
         <div style="margin-top:0.75rem;">
-          <p style="margin:0 0 0.6rem 0;color:var(--text-muted);font-weight:600;">Save doctors, offices, family, or meeting buildings here so SiTa can remind you where to go with 1-tap Maps &amp; Satellite view.</p>
           <div class="input-row">
-            <input type="text" id="contactNameInput" placeholder="Contact or Place Name (e.g., Dr. Santos Clinic)..." />
-            <input type="text" id="contactAddrInput" placeholder="Street Address or Building + Floor..." />
-            <button type="button" class="btn btn-primary" onclick="addAddressContact()">➕ Save Contact</button>
+            <input type="text" id="contactNameInput" placeholder="Name or Place (e.g., Dr. Smith, Room 304)..." />
+            <input type="text" id="contactAddressInput" placeholder="Floor/Room or Street Address..." />
+            <button type="button" class="btn btn-primary" onclick="addSavedContact()">➕ Save Place</button>
           </div>
-          <div id="contactList"></div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <label class="btn btn-sm" style="cursor:pointer;">📥 Import Phone Contacts (.vcf) <input type="file" accept=".vcf,text/vcard" style="display:none;" onchange="importVCardContacts(event)" /></label>
+          </div>
+          <div id="savedContactsList"></div>
+        </div>
+      </details>
+
+      <!-- MOBILE / TABLET BATTERY WATCHDOG DIAGNOSTICS DRAWER -->
+      <details class="card" id="batteryDrawer">
+        <summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;">
+          <span>🔋 Tablet &amp; Phone Battery Watchdog (<span id="batteryStatusSummary">Checking...</span>)</span>
+        </summary>
+        <div style="margin-top:0.75rem;">
+          <p style="margin:0 0 0.65rem 0;color:var(--text-muted);font-weight:600;">
+            When toggled <strong>On</strong>, SiTa watches your tablet or phone battery while unplugged—reminding you at <strong>30%</strong>, every <strong>2% lower</strong> (28%, 26%, 24%...), and sounding a <strong>chime + voice alert at 10%</strong>.
+          </p>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-warning" onclick="simulateBatteryLevel(30)">🧪 Test 30% Notice</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="simulateBatteryLevel(10)">🔔 Test 10% Chime Alert</button>
+          </div>
         </div>
       </details>
 
@@ -579,7 +585,10 @@
       <div class="card" id="dayAgendaCard">
         <h3 id="selectedDayHeading">📅 Selected Day</h3>
         <div class="input-row">
-          <input type="text" id="calQuickTitle" placeholder="Meeting or reminder title..." />
+          <input type="text" id="calQuickTitle" placeholder="Add meeting, room, or medicine reminder..." />
+          <input type="text" id="calQuickLocation" placeholder="📍 Floor, Room, or Address..." />
+        </div>
+        <div class="input-row">
           <input type="time" id="calQuickTime" value="09:00" />
           <select id="calQuickRepeat" aria-label="Repeat frequency">
             <option value="none">🔁 Once</option>
@@ -587,9 +596,6 @@
             <option value="weekly">🔁 Every Week</option>
             <option value="monthly">🔁 Every Month</option>
           </select>
-        </div>
-        <div class="input-row">
-          <input type="text" id="calQuickLocation" placeholder="Optional: Next Room / Floor OR Street Address..." />
           <button type="button" class="btn btn-primary" onclick="addCalendarSchedule()">⏰ Schedule</button>
         </div>
         <div id="selectedDayItems"></div>
@@ -607,7 +613,6 @@
           <div style="margin-top:0.65rem;display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="toggle24Hour()" id="hourFmtBtn">🕒 12-Hour</button>
             <button type="button" class="btn btn-sm" onclick="testAlarmSound()">🔔 Test Chime &amp; Voice</button>
-            <button type="button" class="btn btn-sm" onclick="openBatteryModal()">🔋 Battery Settings</button>
           </div>
         </div>
 
@@ -637,9 +642,9 @@
           </div>
         </div>
 
-        <h3>⏰ Set One-Time or Daily Reminder Alarm</h3>
+        <h3>⏰ Set One-Time or Daily Meeting / Reminder Alarm</h3>
         <div class="input-row">
-          <input type="text" id="alarmLabelInput" placeholder="e.g., 💊 Take Medicine, Meeting Room 204..." />
+          <input type="text" id="alarmLabelInput" placeholder="e.g., Team Meeting, 💊 Take Medicine..." />
           <select id="alarmRepeatInput" aria-label="Alarm repeat frequency">
             <option value="none">🔁 Once</option>
             <option value="daily">🔁 Every Day</option>
@@ -647,10 +652,15 @@
             <option value="monthly">🔁 Every Month</option>
           </select>
         </div>
+        <div class="input-row" id="alarmLocationRow">
+          <input type="text" id="alarmLocationInput" placeholder="📍 Optional Floor, Room, or Address..." />
+          <select id="alarmContactPicker" onchange="applyContactToLocation('alarmContactPicker', 'alarmLocationInput')" aria-label="Pick contact address for alarm">
+            <option value="">📇 Pick Contact / Place...</option>
+          </select>
+        </div>
         <div class="input-row">
           <input type="date" id="alarmDateInput" />
           <input type="time" id="alarmTimeInput" />
-          <input type="text" id="alarmLocInput" placeholder="Optional: Room/Floor or Street Address..." />
           <button type="button" class="btn btn-primary" onclick="addAlarm()">➕ Set Alarm</button>
         </div>
       </div>
@@ -709,47 +719,17 @@
     </button>
   </nav>
 
-  <!-- SMART BATTERY GUARDIAN MODAL -->
-  <div class="alarm-modal" id="batteryModal" role="dialog" aria-modal="true" aria-labelledby="battModalTitle" onclick="if(event.target===this) closeBatteryModal()">
-    <div class="alarm-box" style="max-width:540px;text-align:left;border-color:var(--primary);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
-        <h2 id="battModalTitle" style="margin:0;">🔋 Smart Battery Guardian</h2>
-        <button type="button" class="btn btn-sm btn-danger" onclick="closeBatteryModal()">✖ Close</button>
-      </div>
-
-      <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
-        <p id="battStatusText" style="font-weight:800;font-size:1.05rem;margin:0 0 0.5rem 0;">Checking device battery...</p>
-        <ul style="margin:0 0 0.75rem 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Starts at 30%:</strong> Gentle recharge reminder when unplugged.</li>
-          <li><strong>Every 2% Drop:</strong> Repeats at 28%, 26%, 24%… down to 12%.</li>
-          <li><strong>Critical 10% Chime:</strong> Plays a chime + spoken alert when reaching 10% or lower.</li>
-        </ul>
-        <button type="button" class="btn btn-primary" id="battModalToggleBtn" onclick="toggleBatteryGuard()">🔋 Battery Guardian: ON</button>
-      </div>
-
-      <div class="card" style="background:var(--bg);margin-bottom:0;">
-        <h3 style="margin-bottom:0.4rem;">🧪 Test Battery Alert Thresholds</h3>
-        <p style="margin:0 0 0.6rem 0;color:var(--text-muted);font-size:0.9rem;font-weight:600;">Preview how SiTa warns you at 30%, 28%, or 10% (also useful on iOS Safari where Apple hides battery % from browsers).</p>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="simulateBatteryLevel(30)">Test 30%</button>
-          <button type="button" class="btn btn-sm" onclick="simulateBatteryLevel(28)">Test 28%</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="simulateBatteryLevel(10)">🔔 Test 10% Chime</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ZERO-SERVER CROSS-DEVICE SYNC MODAL -->
   <div class="alarm-modal" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" onclick="if(event.target===this) closeSyncModal()">
     <div class="alarm-box" style="max-width:620px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
         <h2 id="syncModalTitle" style="margin:0;">📲 Zero-Server Cross-Device Sync</h2>
-        <button type="button" class="btn btn-sm btn-danger" onclick="closeSyncModal()">✖ Close</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeSyncModal()" aria-label="Close Sync Window">✖ Close</button>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
         <h3>1. 📤 Send to Your Phone, Tablet, or Second PC</h3>
-        <p style="margin:0 0 0.6rem 0;color:var(--text-muted);font-weight:600;">Your tasks, contacts, medicine alarms, and sticky notes are packed directly inside this private link—nothing is stored on any server.</p>
+        <p style="margin:0 0 0.6rem 0;color:var(--text-muted);font-weight:600;">Your tasks, alarms, sticky notes, and saved contacts are packed directly inside this private link—nothing is stored on any server.</p>
         <textarea id="syncShareUrlBox" rows="3" readonly style="width:100%;font-size:0.85rem;"></textarea>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">
           <button type="button" class="btn btn-primary" onclick="copySyncLink()">📋 Copy Sync Link</button>
@@ -760,7 +740,7 @@
       <div class="card" style="background:var(--bg);margin-bottom:0.5rem;">
         <h3>2. 📥 Paste a Sync Link From Another Device</h3>
         <div class="input-row" style="margin-bottom:0.5rem;">
-          <input type="text" id="syncPasteInput" placeholder="Paste a SiTa #import=... link here..." />
+          <input type="text" id="syncPasteInput" placeholder="Paste a SiTa #import=... link here..." aria-label="Paste SiTa sync link" />
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" onclick="importFromSyncInput('merge')">➕ Merge With Current</button>
@@ -789,30 +769,30 @@
     <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
         <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.6.0)</h2>
-        <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()">✖ Close</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>1. 🔋 Smart Battery Guardian (Toggleable On/Off)</h3>
+        <h3>1. 🔋 Mobile &amp; Tablet Battery Recharge Watchdog (On / Off)</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Automatic Recharge Alerts:</strong> When your tablet or phone is unplugged, SiTa alerts you at <strong>30%</strong>, reminds you every <strong>2% lower</strong> (28%, 26%, 24%…), and plays a <strong>chime + spoken warning at 10%</strong>.</li>
-          <li><strong>Toggle Anytime:</strong> Tap <strong>🔋 Guard On / Off</strong> in the top bar (or tap the battery pill to test alerts).</li>
+          <li><strong>30% to 10% Smart Alerts:</strong> When installed on a phone or tablet and unplugged, <strong>SiTa</strong> reminds you at <strong>30%</strong>, repeats every <strong>2% lower</strong> (28%, 26%, 24%...), and plays an urgent <strong>chime + voice alert at 10%</strong>.</li>
+          <li><strong>Easy Toggle:</strong> Tap <strong>🔋 Battery On / Off</strong> in the top header anytime to turn battery alerts on or off.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>2. 🗺️ Maps, Satellite &amp; Next Room/Floor Meeting Navigator</h3>
+        <h3>2. 🗺️ Floor, Room &amp; Address Contact Navigator (On / Off)</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Indoor or Street Meetings:</strong> Choose <strong>🚪 Next Room / Floor</strong> or <strong>🗺️ Street Address / Contact</strong> when adding a task, or save addresses inside <strong>📇 Address Contacts &amp; Saved Places</strong>.</li>
-          <li><strong>1-Tap Maps &amp; Satellite:</strong> Open <strong>🗺️ Maps</strong> or <strong>🛰️ Satellite</strong> directly from any task card or ringing meeting alarm. Toggle <strong>🗺️ Nav On / Off</strong> anytime in the top bar.</li>
+          <li><strong>Indoor Rooms or Outside Addresses:</strong> Attach a floor/room (e.g., <em>"3rd Floor, Room 304"</em>) or pick a saved contact address. When the meeting alarm rings, <strong>SiTa</strong> reminds you where to go and offers 1-tap <strong>🗺️ Map</strong> and <strong>🛰️ Satellite</strong> buttons!</li>
+          <li><strong>Import Contacts:</strong> Open <strong>📇 Saved Address Contacts &amp; Places</strong> on <strong>✅ Today</strong> to save frequent rooms/addresses or import a <code>.vcf</code> contact file.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
-        <h3>3. 🧠 AI Tasks, Voice, Medicine Log, Pomodoro &amp; Sync</h3>
+        <h3>3. 🧠 Smart AI Tasks, Voice Input, Pomodoro &amp; Sync</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Natural Language + Voice:</strong> Type or say <em>"Dentist tomorrow at 2pm"</em> or <em>"Meeting Floor 3 Room 302 at 10am"</em>.</li>
-          <li><strong>Cross-Device Sync &amp; Install:</strong> Open <strong>https://sita-dxk.pages.dev/</strong>, tap <strong>📲 Install</strong>, or use <strong>📲 Sync</strong> to transfer tasks and contacts to another device.</li>
+          <li><strong>Type or Speak Naturally:</strong> Enter <em>"Dentist tomorrow at 2pm"</em> or <em>"Take vitamins every day at 8am"</em>—<strong>SiTa Lite AI</strong> fills in the date, time, and repeat schedule automatically.</li>
+          <li><strong>Cross-Device Sync:</strong> Tap <strong>📲 Sync</strong> in the top bar to copy a private link that transfers your schedule between phone, tablet, and laptop without cloud accounts.</li>
         </ul>
       </div>
 
@@ -822,15 +802,16 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN REMINDER ALARM & NAVIGATION MODAL -->
+  <!-- FULL-SCREEN REMINDER ALARM MODAL (WITH ROOM / MAPS / SATELLITE LAUNCHER) -->
   <div class="alarm-modal" id="alarmModal" role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
     <div class="alarm-box">
-      <div style="font-size:3rem;" id="ringIcon">⏰</div>
+      <div style="font-size:3rem;">⏰</div>
       <h2 id="ringTitle">Reminder Alarm!</h2>
-      <p id="ringDetail" style="font-size:1.05rem;font-weight:700;"></p>
-      <div id="ringLocationBox" style="display:none;background:var(--surface-alt);border:2px solid var(--success);border-radius:12px;padding:0.75rem;margin-top:0.65rem;">
-        <div id="ringLocationText" style="font-weight:800;margin-bottom:0.5rem;"></div>
-        <div id="ringMapLinks" style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;"></div>
+      <p id="ringDetail" style="font-size:1.1rem;font-weight:700;"></p>
+      <p id="ringLocationText" style="display:none;font-size:1.05rem;font-weight:800;color:var(--success);background:var(--surface-alt);padding:0.5rem;border-radius:10px;"></p>
+      <div id="ringMapLinks" style="display:none;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-top:0.65rem;">
+        <a id="ringMapAnchor" href="#" target="_blank" rel="noopener" class="btn btn-sm">🗺️ Open Map</a>
+        <a id="ringSatAnchor" href="#" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite View</a>
       </div>
       <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
         <button type="button" class="btn" onclick="readRingingAlarmAloud()">🔊 Read Aloud</button>
@@ -845,18 +826,18 @@
        STATE & WHITE-LABEL LOCALSTORAGE
        ===================================================================== */
     const KEYS = {
-      tasks:     'sita_tasks_v1',
-      theme:     'sita_theme_v1',
-      scale:     'sita_font_scale_v1',
-      alarms:    'sita_alarms_v1',
-      notes:     'sita_notes_v1',
-      fmt24:     'sita_clock_24h_v1',
-      doseLog:   'sita_dose_log_v1',
-      voiceOn:   'sita_voice_aloud_v1',
-      pomoStats: 'sita_pomo_stats_v1',
-      battGuard: 'sita_batt_guard_v1',
-      navGuide:  'sita_nav_guide_v1',
-      contacts:  'sita_contacts_v1'
+      tasks:        'sita_tasks_v1',
+      theme:        'sita_theme_v1',
+      scale:        'sita_font_scale_v1',
+      alarms:       'sita_alarms_v1',
+      notes:        'sita_notes_v1',
+      fmt24:        'sita_clock_24h_v1',
+      doseLog:      'sita_dose_log_v1',
+      voiceOn:      'sita_voice_aloud_v1',
+      pomoStats:    'sita_pomo_stats_v1',
+      batteryWatch: 'sita_battery_watch_v1',
+      navAssist:    'sita_nav_assist_v1',
+      contacts:     'sita_contacts_v1'
     };
 
     const REPEAT_LABELS = {
@@ -905,14 +886,36 @@
     }
 
     /* =====================================================================
-       SITA LITE AI — NATURAL LANGUAGE PARSER (DATE, TIME, REPEAT & ROOM/FLOOR)
+       LOCATION / ROOM / FLOOR / MAPS & SATELLITE HELPER
        ===================================================================== */
-    function parseNaturalTask(rawText, defaultDate, defaultTime, defaultRepeat) {
+    function isIndoorRoomOrFloor(loc) {
+      return /\b(floor|flr|room|rm|suite|ste|bldg|building|hall|wing|lobby|desk|cubicle|ward|clinic)\b/i.test(String(loc || ''));
+    }
+
+    function buildMapUrls(loc) {
+      const q = encodeURIComponent(String(loc || '').trim());
+      return {
+        map: `https://www.google.com/maps/search/?api=1&query=${q}`,
+        sat: `https://www.google.com/maps/search/?api=1&query=${q}&t=k`
+      };
+    }
+
+    function formatLocationSpeech(loc) {
+      if (!loc) return '';
+      return isIndoorRoomOrFloor(loc)
+        ? `Please head to ${loc}.`
+        : `Location is ${loc}.`;
+    }
+
+    /* =====================================================================
+       SITA LITE AI — ZERO-DEPENDENCY NATURAL LANGUAGE PARSER (< 15 KB)
+       ===================================================================== */
+    function parseNaturalTask(rawText, defaultDate, defaultTime, defaultRepeat, defaultLocation) {
       let text = String(rawText || '').trim();
       let date = defaultDate || todayISO();
       let time = defaultTime || '';
       let repeat = defaultRepeat || 'none';
-      let detectedIndoor = '';
+      let location = String(defaultLocation || '').trim();
       let aiDetected = [];
 
       if (/\b(every\s*day|daily)\b/i.test(text)) {
@@ -927,13 +930,6 @@
         repeat = 'monthly';
         text = text.replace(/\b(every\s*month|monthly)\b/gi, '');
         aiDetected.push('Every Month');
-      }
-
-      // Detect indoor room/floor hints ("next room", "next floor", "floor 3", "room 302")
-      const indoorMatch = text.match(/\b(next\s+room|next\s+floor|floor\s*\d+(?:\s*,?\s*room\s*[a-z0-9-]+)?|room\s*[a-z0-9-]+)\b/i);
-      if (indoorMatch) {
-        detectedIndoor = indoorMatch[0].trim();
-        aiDetected.push(detectedIndoor);
       }
 
       const now = new Date();
@@ -985,38 +981,45 @@
         }
       }
 
-      const cleanTitle = text.replace(/\s+(on|at|by)\s*$/i, '').replace(/\s{2,}/g, ' ').trim() || rawText.trim();
-      return { title: cleanTitle, date, time, repeat, detectedIndoor, aiDetected };
+      if (!location) {
+        const roomMatch = text.match(/\b(?:in|at|on)\s+((?:\d+(?:st|nd|rd|th)?\s+floor(?:\s*,?\s*room\s*[a-z0-9-]+)?|room\s*[a-z0-9-]+))\b/i);
+        if (roomMatch) {
+          location = roomMatch[1].trim();
+          text = text.replace(roomMatch[0], '');
+          aiDetected.push(`📍 ${location}`);
+        }
+      }
+
+      const cleanTitle = text.replace(/\s+(on|at|by|in)\s*$/i, '').replace(/\s{2,}/g, ' ').trim() || rawText.trim();
+      return { title: cleanTitle, date, time, repeat, location, aiDetected };
     }
 
     let savedPomo = JSON.parse(localStorage.getItem(KEYS.pomoStats) || '{"date":"","count":0}');
     if (savedPomo.date !== todayISO()) savedPomo = { date: todayISO(), count: 0 };
 
     let state = {
-      tasks:     JSON.parse(localStorage.getItem(KEYS.tasks)    || '[]'),
-      alarms:    JSON.parse(localStorage.getItem(KEYS.alarms)   || '[]'),
-      notes:     JSON.parse(localStorage.getItem(KEYS.notes)    || '[]'),
-      doseLog:   JSON.parse(localStorage.getItem(KEYS.doseLog)  || '[]'),
-      contacts:  JSON.parse(localStorage.getItem(KEYS.contacts) || '[]'),
-      theme:     localStorage.getItem(KEYS.theme) || 'light',
-      scale:     localStorage.getItem(KEYS.scale) || '1',
-      fmt24:     localStorage.getItem(KEYS.fmt24) === 'true',
-      voiceOn:   localStorage.getItem(KEYS.voiceOn) !== 'false',
-      battGuard: localStorage.getItem(KEYS.battGuard) !== 'false',
-      navGuide:  localStorage.getItem(KEYS.navGuide) !== 'false',
-      battLevel: null,
-      battCharging: false,
-      lastAlertedBattStep: null,
-      pomoStats: savedPomo,
-      pomoMode: 'focus',
+      tasks:        JSON.parse(localStorage.getItem(KEYS.tasks)    || '[]'),
+      alarms:       JSON.parse(localStorage.getItem(KEYS.alarms)   || '[]'),
+      notes:        JSON.parse(localStorage.getItem(KEYS.notes)    || '[]'),
+      doseLog:      JSON.parse(localStorage.getItem(KEYS.doseLog)  || '[]'),
+      contacts:     JSON.parse(localStorage.getItem(KEYS.contacts) || '[]'),
+      theme:        localStorage.getItem(KEYS.theme) || 'light',
+      scale:        localStorage.getItem(KEYS.scale) || '1',
+      fmt24:        localStorage.getItem(KEYS.fmt24) === 'true',
+      voiceOn:      localStorage.getItem(KEYS.voiceOn) !== 'false',
+      batteryWatch: localStorage.getItem(KEYS.batteryWatch) !== 'false',
+      navAssist:    localStorage.getItem(KEYS.navAssist) !== 'false',
+      pomoStats:    savedPomo,
+      pomoMode:     'focus',
       pomoTotalSec: 25 * 60,
       pomoRemainingSec: 25 * 60,
-      pomoRunning: false,
-      calYear: new Date().getFullYear(),
-      calMonth: new Date().getMonth(),
+      pomoRunning:  false,
+      calYear:      new Date().getFullYear(),
+      calMonth:     new Date().getMonth(),
       selectedDate: todayISO(),
       ringingAlarmId: null,
-      pendingSyncPayload: null
+      pendingSyncPayload: null,
+      lastAlertedBatteryPct: null
     };
 
     function saveAll() {
@@ -1024,192 +1027,189 @@
       localStorage.setItem(KEYS.alarms,    JSON.stringify(state.alarms));
       localStorage.setItem(KEYS.notes,     JSON.stringify(state.notes));
       localStorage.setItem(KEYS.doseLog,   JSON.stringify(state.doseLog));
-      localStorage.setItem(KEYS.contacts,  JSON.stringify(state.contacts));
       localStorage.setItem(KEYS.pomoStats, JSON.stringify(state.pomoStats));
+      localStorage.setItem(KEYS.contacts,  JSON.stringify(state.contacts));
     }
 
     let toastTimer = null;
-    function showToast(msg, level) {
+    function showToast(msg, variant) {
       const el = document.getElementById('toastBanner');
       el.textContent = msg;
-      el.className = 'toast-banner show' + (level ? ' ' + level : '');
+      el.className = 'toast-banner show' + (variant ? ' ' + variant : '');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 5500);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 5600);
     }
 
     /* =====================================================================
-       SMART BATTERY GUARDIAN (30% START, EVERY 2% DROP, 10% CHIME)
+       MOBILE & TABLET BATTERY WATCHDOG (30% START, EVERY 2% DROP, 10% CHIME)
        ===================================================================== */
-    function toggleBatteryGuard() {
-      state.battGuard = !state.battGuard;
-      localStorage.setItem(KEYS.battGuard, String(state.battGuard));
-      state.lastAlertedBattStep = null;
-      applyFeatureToggles();
-      showToast(state.battGuard ? '🔋 Battery Guardian ON (alerts at 30%, every 2% drop, chime at 10%)' : '🔋 Battery Guardian OFF');
+    function toggleBatteryWatch() {
+      state.batteryWatch = !state.batteryWatch;
+      localStorage.setItem(KEYS.batteryWatch, String(state.batteryWatch));
+      state.lastAlertedBatteryPct = null;
+      applyEyeSettings();
+      showToast(state.batteryWatch
+        ? '🔋 Battery Recharge Watchdog turned ON (alerts at 30%, every 2% lower, and chime at 10%).'
+        : '🪫 Battery Recharge Watchdog turned OFF.');
     }
 
-    function openBatteryModal() {
-      updateBatteryUI();
-      document.getElementById('batteryModal').classList.add('ringing');
-    }
-
-    function closeBatteryModal() {
-      document.getElementById('batteryModal').classList.remove('ringing');
-    }
-
-    function updateBatteryUI() {
-      const pill = document.getElementById('headerBattPill');
-      const statusEl = document.getElementById('battStatusText');
-      const modalToggle = document.getElementById('battModalToggleBtn');
-
-      if (modalToggle) {
-        modalToggle.textContent = state.battGuard ? '🔋 Battery Guardian: ON' : '🔋 Battery Guardian: OFF';
+    function evaluateBatteryThreshold(pct, isCharging) {
+      const pill = document.getElementById('batteryHeaderPill');
+      const summary = document.getElementById('batteryStatusSummary');
+      if (pill) {
+        pill.style.display = 'inline-block';
+        pill.textContent = (isCharging ? '⚡ ' : '🔋 ') + pct + '%';
+      }
+      if (summary) {
+        summary.textContent = `${pct}% (${isCharging ? 'Charging' : 'On Battery'}) • ${state.batteryWatch ? 'Watchdog On' : 'Watchdog Off'}`;
       }
 
-      if (state.battLevel === null) {
-        pill.textContent = '🔋 Auto';
-        pill.classList.remove('low-batt');
-        if (statusEl) statusEl.textContent = 'Battery sensor waiting or restricted by browser (use Test buttons below to preview).';
+      if (!state.batteryWatch || isCharging) {
+        if (isCharging) state.lastAlertedBatteryPct = null;
         return;
       }
 
-      const bolt = state.battCharging ? '⚡' : '🔋';
-      pill.textContent = `${bolt} ${state.battLevel}%`;
-      pill.classList.toggle('low-batt', !state.battCharging && state.battLevel <= 30);
-
-      if (statusEl) {
-        statusEl.textContent = `${bolt} Current Battery: ${state.battLevel}% (${state.battCharging ? 'Charging' : 'On Battery'})`;
+      if (pct <= 30) {
+        const shouldTrigger = (pct % 2 === 0 || pct === 10) && state.lastAlertedBatteryPct !== pct;
+        if (shouldTrigger) {
+          state.lastAlertedBatteryPct = pct;
+          if (pct <= 10) {
+            playChime();
+            const msg = `🚨 URGENT: Device battery is down to ${pct}%! Please plug in your charger right now.`;
+            showToast(msg, 'crit');
+            if (state.voiceOn) setTimeout(() => speakText(`Urgent! Your device battery is at ${pct} percent. Please plug in your charger now.`), 750);
+          } else {
+            const msg = `🔋 Battery at ${pct}% — your mobile device needs recharging soon.`;
+            showToast(msg, 'warn');
+            if (state.voiceOn) speakText(`Battery reminder: your device is at ${pct} percent and needs recharging soon.`);
+          }
+        }
       }
     }
 
-    function evaluateBatteryThreshold(pct, isCharging, forceTrigger) {
-      state.battLevel = pct;
-      state.battCharging = isCharging;
-      updateBatteryUI();
-
-      if (isCharging) {
-        state.lastAlertedBattStep = null;
-        return;
-      }
-
-      if (!state.battGuard && !forceTrigger) return;
-      if (pct > 30) return;
-
-      // Trigger at 30% and every 2% drop (30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8...)
-      const isStep = (pct === 30) || (pct < 30 && pct % 2 === 0) || (pct <= 10);
-      if (!isStep && !forceTrigger) return;
-      if (state.lastAlertedBattStep === pct && !forceTrigger) return;
-
-      state.lastAlertedBattStep = pct;
-
-      if (pct <= 10) {
-        playChime();
-        const msg = `🪫 Battery critical at ${pct}%! Please plug in your charger right away.`;
-        showToast(msg, 'crit');
-        if (state.voiceOn) setTimeout(() => speakText(`Battery critical at ${pct} percent. Please plug in your charger now.`), 750);
-        document.getElementById('ringIcon').textContent = '🪫';
-        document.getElementById('ringTitle').textContent = `Battery at ${pct}% — Plug In Charger!`;
-        document.getElementById('ringDetail').textContent = 'Your device has reached 10% or lower. Connect power now so you do not miss alarms.';
-        document.getElementById('ringLocationBox').style.display = 'none';
-        document.getElementById('alarmModal').classList.add('ringing');
-      } else {
-        const msg = `🔋 Battery at ${pct}% — Please recharge your device soon.`;
-        showToast(msg, 'warn');
-        if (state.voiceOn) speakText(`Battery at ${pct} percent. Please recharge your device soon.`);
-      }
+    function simulateBatteryLevel(testPct) {
+      state.lastAlertedBatteryPct = null;
+      const wasOff = !state.batteryWatch;
+      if (wasOff) state.batteryWatch = true;
+      evaluateBatteryThreshold(testPct, false);
+      if (wasOff) state.batteryWatch = false;
     }
 
-    function simulateBatteryLevel(pct) {
-      closeBatteryModal();
-      evaluateBatteryThreshold(pct, false, true);
-    }
-
-    function initBatteryMonitor() {
+    async function initBatteryMonitor() {
+      const summary = document.getElementById('batteryStatusSummary');
       if (!('getBattery' in navigator)) {
-        updateBatteryUI();
+        if (summary) summary.textContent = 'Desktop Browser (Use Test buttons below)';
         return;
       }
-      navigator.getBattery().then(batt => {
-        const syncBatt = () => evaluateBatteryThreshold(Math.round(batt.level * 100), batt.charging, false);
-        syncBatt();
-        batt.addEventListener('levelchange', syncBatt);
-        batt.addEventListener('chargingchange', syncBatt);
-      }).catch(() => updateBatteryUI());
+      try {
+        const bat = await navigator.getBattery();
+        const check = () => evaluateBatteryThreshold(Math.round(bat.level * 100), bat.charging);
+        check();
+        bat.addEventListener('levelchange', check);
+        bat.addEventListener('chargingchange', check);
+      } catch (e) {
+        if (summary) summary.textContent = 'Battery sensor unavailable on this browser';
+      }
     }
 
     /* =====================================================================
-       MAPS, SATELLITE & INDOOR ROOM/FLOOR NAVIGATOR + ADDRESS CONTACTS
+       SAVED ADDRESS CONTACTS & MAPS / SATELLITE / ROOM NAVIGATOR
        ===================================================================== */
-    function toggleMapNavGuide() {
-      state.navGuide = !state.navGuide;
-      localStorage.setItem(KEYS.navGuide, String(state.navGuide));
-      applyFeatureToggles();
+    function toggleNavAssist() {
+      state.navAssist = !state.navAssist;
+      localStorage.setItem(KEYS.navAssist, String(state.navAssist));
+      applyEyeSettings();
       renderTasks();
-      showToast(state.navGuide ? '🗺️ Maps & Room/Floor Navigator ON' : '🗺️ Maps & Room/Floor Navigator OFF');
+      renderAlarms();
+      showToast(state.navAssist
+        ? '🗺️ Room, Floor & Maps Navigator turned ON.'
+        : '🗺️ Room, Floor & Maps Navigator turned OFF.');
     }
 
-    function buildMapUrls(address) {
-      const q = encodeURIComponent(String(address || '').trim());
-      return {
-        mapUrl: `https://www.google.com/maps/search/?api=1&query=${q}`,
-        satUrl: `https://www.google.com/maps?q=${q}&t=k`
-      };
-    }
-
-    function toggleTaskLocationFields() {
-      const val = document.getElementById('taskLocTypeInput').value;
-      document.getElementById('taskIndoorRow').style.display  = val === 'indoor'  ? 'flex' : 'none';
-      document.getElementById('taskOutdoorRow').style.display = val === 'outdoor' ? 'flex' : 'none';
-    }
-
-    function fillAddressFromContact() {
-      const sel = document.getElementById('taskContactSelect');
-      if (sel.value) {
-        document.getElementById('taskAddressInput').value = sel.value;
-      }
-    }
-
-    function addAddressContact() {
+    function addSavedContact() {
       const name = document.getElementById('contactNameInput').value.trim();
-      const addr = document.getElementById('contactAddrInput').value.trim();
-      if (!name || !addr) return;
-      state.contacts.unshift({ id: 'c_' + Date.now(), name, address: addr });
+      const address = document.getElementById('contactAddressInput').value.trim();
+      if (!name || !address) return;
+      state.contacts.unshift({ id: 'c_' + Date.now(), name, address });
       document.getElementById('contactNameInput').value = '';
-      document.getElementById('contactAddrInput').value = '';
+      document.getElementById('contactAddressInput').value = '';
       saveAll();
       renderContacts();
-      showToast(`📇 Saved "${name}" to Address Contacts!`);
+      showToast(`📇 Saved "${name}" (${address})`);
     }
 
-    function deleteAddressContact(id) {
+    function deleteSavedContact(id) {
       state.contacts = state.contacts.filter(c => c.id !== id);
       saveAll();
       renderContacts();
     }
 
-    function renderContacts() {
-      document.getElementById('contactCount').textContent = state.contacts.length;
-      const sel = document.getElementById('taskContactSelect');
-      sel.innerHTML = `<option value="">📇 Pick Saved Contact Address...</option>` +
-        state.contacts.map(c => `<option value="${escapeHtml(c.address)}">${escapeHtml(c.name)} — ${escapeHtml(c.address)}</option>`).join('');
+    function applyContactToLocation(selectId, targetInputId) {
+      const sel = document.getElementById(selectId);
+      if (!sel || !sel.value) return;
+      document.getElementById(targetInputId).value = sel.value;
+      sel.value = '';
+    }
 
-      const list = document.getElementById('contactList');
+    function importVCardContacts(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const cards = text.split(/BEGIN:VCARD/i).slice(1);
+        let added = 0;
+        cards.forEach((raw, idx) => {
+          const fnMatch = raw.match(/^FN[^:]*:(.+)$/im);
+          const adrMatch = raw.match(/^ADR[^:]*:(.+)$/im);
+          if (fnMatch && adrMatch) {
+            const name = fnMatch[1].trim();
+            const address = adrMatch[1].split(';').map(s => s.trim()).filter(Boolean).join(', ');
+            if (name && address) {
+              state.contacts.unshift({ id: `c_vcf_${Date.now()}_${idx}`, name, address });
+              added++;
+            }
+          }
+        });
+        saveAll();
+        renderContacts();
+        showToast(added ? `📇 Imported ${added} contact address${added===1?'':'es'}!` : '⚠️ No street addresses found in that .vcf file.');
+      };
+      reader.readAsText(file);
+    }
+
+    function renderContacts() {
+      document.getElementById('contactsCount').textContent = state.contacts.length;
+      const list = document.getElementById('savedContactsList');
+      const optionsHtml = `<option value="">📇 Pick Saved Contact / Place...</option>` +
+        state.contacts.map(c => `<option value="${escapeHtml(c.name + ' — ' + c.address)}">${escapeHtml(c.name)} (${escapeHtml(c.address)})</option>`).join('');
+
+      const taskSel = document.getElementById('taskContactPicker');
+      const alarmSel = document.getElementById('alarmContactPicker');
+      if (taskSel) taskSel.innerHTML = optionsHtml;
+      if (alarmSel) alarmSel.innerHTML = optionsHtml;
+
+      if (!list) return;
       if (!state.contacts.length) {
-        list.innerHTML = `<p style="color:var(--text-muted);font-weight:600;margin:0;">No saved contacts yet. Add a clinic, office, or meeting address above!</p>`;
+        list.innerHTML = `<p style="color:var(--text-muted);font-weight:600;margin:0;">No saved rooms or contact addresses yet. Add a floor/room or street address above!</p>`;
         return;
       }
+
       list.innerHTML = state.contacts.map(c => {
         const urls = buildMapUrls(c.address);
+        const navBtns = isIndoorRoomOrFloor(c.address) ? '' : `
+          <a href="${urls.map}" target="_blank" rel="noopener" class="btn btn-sm">🗺️ Map</a>
+          <a href="${urls.sat}" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite</a>
+        `;
         return `
-          <div class="task-item" style="padding:0.65rem 0.8rem;">
+          <div class="task-item" style="padding:0.6rem 0.75rem;">
             <div>
               <strong>📇 ${escapeHtml(c.name)}</strong>
-              <div class="task-meta">📍 ${escapeHtml(c.address)}</div>
+              <div class="task-meta"><span>📍 ${escapeHtml(c.address)}</span></div>
             </div>
             <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-              <a href="${urls.mapUrl}" target="_blank" rel="noopener" class="btn btn-sm">🗺️ Maps</a>
-              <a href="${urls.satUrl}" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite</a>
-              <button type="button" class="btn btn-sm btn-danger" onclick="deleteAddressContact('${c.id}')">🗑️</button>
+              ${navBtns}
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteSavedContact('${c.id}')" aria-label="Delete contact">🗑️</button>
             </div>
           </div>
         `;
@@ -1264,7 +1264,7 @@
       box.select();
       try {
         await navigator.clipboard.writeText(box.value);
-        showToast('📋 Sync link copied! Open it on your tablet, phone, or second PC.');
+        showToast('📋 Sync link copied! Open it on your phone or tablet.');
       } catch (e) {
         document.execCommand('copy');
         showToast('📋 Sync link copied!');
@@ -1275,8 +1275,8 @@
       if (!navigator.share) return;
       try {
         await navigator.share({
-          title: 'SiTa Schedule, Contacts & Medicine Sync',
-          text: 'Open this link to load my SiTa tasks, saved places, medicine alarms, and sticky notes:',
+          title: 'SiTa Schedule & Contact Sync',
+          text: 'Open this link to load my SiTa tasks, alarms, sticky notes, and saved places:',
           url: document.getElementById('syncShareUrlBox').value
         });
       } catch (e) {}
@@ -1311,12 +1311,12 @@
 
       saveAll();
       renderTasks();
-      renderContacts();
       renderDoseLog();
+      renderContacts();
       renderCalendar();
       renderAlarms();
       renderNotes();
-      showToast(`📲 Synced ${incTasks.length} tasks, ${incAlarms.length} alarms & ${incContacts.length} contacts!`);
+      showToast(`📲 Synced ${incTasks.length} tasks, ${incAlarms.length} alarms & ${incContacts.length} places!`);
     }
 
     function importFromSyncInput(mode) {
@@ -1330,7 +1330,7 @@
         document.getElementById('syncPasteInput').value = '';
         closeSyncModal();
       } catch (e) {
-        showToast('⚠️ Invalid sync link — please copy the full link and try again.', 'warn');
+        showToast('⚠️ Invalid sync link — please copy the full link and try again.');
       }
     }
 
@@ -1344,9 +1344,9 @@
         state.pendingSyncPayload = data;
         const tCount = (data.t || []).length;
         const aCount = (data.a || []).length;
-        const cCount = (data.c || []).length;
+        const nCount = (data.n || []).length;
         document.getElementById('incomingSyncSummary').textContent =
-          `Found ${tCount} task${tCount===1?'':'s'}, ${aCount} alarm${aCount===1?'':'s'}, and ${cCount} contact${cCount===1?'':'s'}.`;
+          `Found ${tCount} task${tCount===1?'':'s'}, ${aCount} alarm${aCount===1?'':'s'}, and ${nCount} sticky note${nCount===1?'':'s'}.`;
         document.getElementById('incomingSyncModal').classList.add('ringing');
       } catch (e) {}
     }
@@ -1389,7 +1389,7 @@
           input.value = input.value ? (input.value + ' ' + spoken) : spoken;
           showToast(`🎤 Heard: "${spoken}" — tap Add!`);
         };
-        rec.onerror = () => showToast('⚠️ Could not hear clearly — try tapping Speak again.', 'warn');
+        rec.onerror = () => showToast('⚠️ Could not hear clearly — try tapping Speak again.');
         rec.onend = () => {
           btn.classList.remove('btn-listening');
           btn.textContent = origText;
@@ -1415,30 +1415,34 @@
     function toggleSpeakAloud() {
       state.voiceOn = !state.voiceOn;
       localStorage.setItem(KEYS.voiceOn, String(state.voiceOn));
-      applyFeatureToggles();
+      applyEyeSettings();
       if (state.voiceOn) speakText('Voice reminders turned on.');
     }
 
     /* =====================================================================
        EYE-FRIENDLY THEME, TEXT MAGNIFIER & FEATURE TOGGLES
        ===================================================================== */
-    function applyFeatureToggles() {
+    function applyEyeSettings() {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-scale', state.scale);
-      document.getElementById('themeBtn').textContent       = state.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '🌙 Dark' : '☀️ Light';
       document.getElementById('voiceToggleBtn').textContent = state.voiceOn ? '🔊 Voice On' : '🔇 Voice Off';
-      document.getElementById('battToggleBtn').textContent  = state.battGuard ? '🔋 Guard On' : '🔋 Guard Off';
-      document.getElementById('navToggleBtn').textContent   = state.navGuide ? '🗺️ Nav On' : '🗺️ Nav Off';
+      document.getElementById('batteryToggleBtn').textContent = state.batteryWatch ? '🔋 Battery On' : '🪫 Battery Off';
+      document.getElementById('navAssistToggleBtn').textContent = state.navAssist ? '🗺️ Nav On' : '🗺️ Nav Off';
       document.getElementById('meta-theme-color').setAttribute('content', state.theme === 'dark' ? '#111318' : '#faf8f5');
       const labels = { '1': 'A', '1.2': 'A+', '1.4': 'A++' };
       document.getElementById('scaleLabel').textContent = labels[state.scale] || 'A';
-      updateBatteryUI();
+
+      const taskLocRow = document.getElementById('taskLocationRow');
+      const alarmLocRow = document.getElementById('alarmLocationRow');
+      if (taskLocRow) taskLocRow.style.display = state.navAssist ? 'flex' : 'none';
+      if (alarmLocRow) alarmLocRow.style.display = state.navAssist ? 'flex' : 'none';
     }
 
     function toggleTheme() {
       state.theme = state.theme === 'light' ? 'dark' : 'light';
       localStorage.setItem(KEYS.theme, state.theme);
-      applyFeatureToggles();
+      applyEyeSettings();
     }
 
     function cycleScale() {
@@ -1446,7 +1450,7 @@
       const next = order[(order.indexOf(state.scale) + 1) % order.length];
       state.scale = next;
       localStorage.setItem(KEYS.scale, next);
-      applyFeatureToggles();
+      applyEyeSettings();
     }
 
     /* =====================================================================
@@ -1467,15 +1471,13 @@
     function closeHowToModal() { document.getElementById('howToModal').classList.remove('ringing'); }
 
     /* =====================================================================
-       TASKS + SITA LITE AI + LOCATION/MAPS + DOSE HISTORY LOG
+       TASKS + SITA LITE AI PARSING + LOCATION/MAPS + DOSE HISTORY LOG
        ===================================================================== */
     function quickFillMedicine(label, timeStr) {
       document.getElementById('taskInput').value = label;
       document.getElementById('taskRepeatInput').value = 'daily';
       document.getElementById('taskDateInput').value = todayISO();
       document.getElementById('taskTimeInput').value = timeStr;
-      document.getElementById('taskLocTypeInput').value = 'none';
-      toggleTaskLocationFields();
       addTask();
     }
 
@@ -1484,25 +1486,12 @@
       const raw = input.value.trim();
       if (!raw) return;
 
-      const userDate   = document.getElementById('taskDateInput').value || todayISO();
-      const userTime   = document.getElementById('taskTimeInput').value;
-      const userRepeat = document.getElementById('taskRepeatInput').value || 'none';
-      let locType      = document.getElementById('taskLocTypeInput').value || 'none';
-      let locationText = '';
+      const userDate     = document.getElementById('taskDateInput').value || todayISO();
+      const userTime     = document.getElementById('taskTimeInput').value;
+      const userRepeat   = document.getElementById('taskRepeatInput').value || 'none';
+      const userLocation = state.navAssist ? (document.getElementById('taskLocationInput').value || '') : '';
 
-      if (locType === 'indoor') {
-        locationText = document.getElementById('taskIndoorDetailInput').value.trim();
-      } else if (locType === 'outdoor') {
-        locationText = document.getElementById('taskAddressInput').value.trim();
-      }
-
-      const parsed = parseNaturalTask(raw, userDate, userTime, userRepeat);
-
-      // Auto-fill indoor room/floor if Lite AI detected it and user didn't pick a location type
-      if (locType === 'none' && parsed.detectedIndoor) {
-        locType = 'indoor';
-        locationText = parsed.detectedIndoor;
-      }
+      const parsed = parseNaturalTask(raw, userDate, userTime, userRepeat, userLocation);
 
       state.tasks.unshift({
         id: 't_' + Date.now(),
@@ -1510,8 +1499,7 @@
         dueDate: parsed.date,
         time: parsed.time,
         repeat: parsed.repeat,
-        locType,
-        location: locationText,
+        location: parsed.location,
         streak: 0,
         completed: false,
         category: parsed.repeat !== 'none' ? 'Routine' : 'General'
@@ -1524,8 +1512,7 @@
           date: parsed.date,
           time: parsed.time,
           repeat: parsed.repeat,
-          locType,
-          location: locationText,
+          location: parsed.location,
           enabled: true,
           firedKey: ''
         });
@@ -1536,14 +1523,10 @@
       }
 
       input.value = '';
+      document.getElementById('taskLocationInput').value = '';
       document.getElementById('taskDateInput').value = todayISO();
       document.getElementById('taskTimeInput').value = '';
       document.getElementById('taskRepeatInput').value = 'none';
-      document.getElementById('taskLocTypeInput').value = 'none';
-      document.getElementById('taskIndoorDetailInput').value = '';
-      document.getElementById('taskAddressInput').value = '';
-      document.getElementById('taskContactSelect').value = '';
-      toggleTaskLocationFields();
       saveAll();
       renderTasks();
     }
@@ -1613,7 +1596,7 @@
       if (!raw) return;
       const firstLine = raw.split('\n').map(s => s.trim()).find(Boolean) || 'Follow up on email';
       const cleanLine = firstLine.replace(/^subject:\s*/i, '').slice(0, 95);
-      const parsed = parseNaturalTask(cleanLine, todayISO(), '', 'none');
+      const parsed = parseNaturalTask(cleanLine, todayISO(), '', 'none', '');
 
       state.tasks.unshift({
         id: 't_' + Date.now(),
@@ -1621,8 +1604,7 @@
         dueDate: parsed.date,
         time: parsed.time,
         repeat: parsed.repeat,
-        locType: parsed.detectedIndoor ? 'indoor' : 'none',
-        location: parsed.detectedIndoor || '',
+        location: parsed.location,
         streak: 0,
         completed: false,
         category: 'Email'
@@ -1635,8 +1617,7 @@
           date: parsed.date,
           time: parsed.time,
           repeat: parsed.repeat,
-          locType: parsed.detectedIndoor ? 'indoor' : 'none',
-          location: parsed.detectedIndoor || '',
+          location: parsed.location,
           enabled: true,
           firedKey: ''
         });
@@ -1654,7 +1635,7 @@
       document.getElementById('todaySummary').textContent = `${openCount} task${openCount === 1 ? '' : 's'} active`;
 
       if (!state.tasks.length) {
-        list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">🎉 All clear! Add a task, meeting room/address, or tap a 💊 Medicine button above.</div>`;
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">🎉 All clear! Type "Meeting Room 304 tomorrow at 2pm" or tap a 💊 Medicine button above.</div>`;
         return;
       }
 
@@ -1666,25 +1647,19 @@
           ? `<span class="streak-badge">🔥 ${t.streak} Streak</span>`
           : '';
         const timeTag = t.time ? `<span>⏰ ${escapeHtml(t.time)}</span>` : '';
-
-        let locBadge = '';
-        let mapBtns = '';
-        if (state.navGuide && t.location) {
-          if (t.locType === 'indoor') {
-            locBadge = `<span class="loc-badge">🚪 Go To: ${escapeHtml(t.location)}</span>`;
-          } else if (t.locType === 'outdoor') {
-            const urls = buildMapUrls(t.location);
-            locBadge = `<span class="loc-badge">📍 ${escapeHtml(t.location)}</span>`;
-            mapBtns = `
-              <a href="${urls.mapUrl}" target="_blank" rel="noopener" class="btn btn-sm">🗺️ Maps</a>
-              <a href="${urls.satUrl}" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite</a>
-            `;
-          }
+        const showLoc = state.navAssist && t.location;
+        const locBadge = showLoc ? `<span class="loc-badge">📍 ${escapeHtml(t.location)}</span>` : '';
+        let mapButtons = '';
+        if (showLoc && !isIndoorRoomOrFloor(t.location)) {
+          const urls = buildMapUrls(t.location);
+          mapButtons = `
+            <a href="${urls.map}" target="_blank" rel="noopener" class="btn btn-sm" aria-label="Open Map">🗺️ Map</a>
+            <a href="${urls.sat}" target="_blank" rel="noopener" class="btn btn-sm" aria-label="Open Satellite">🛰️ Satellite</a>
+          `;
         }
-
         return `
           <div class="task-item ${t.completed ? 'done' : ''}">
-            <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:220px;">
+            <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:210px;">
               <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" aria-label="Mark ${escapeHtml(t.title)} complete" />
               <div>
                 <div class="task-title" style="font-weight:800;">${escapeHtml(t.title)}</div>
@@ -1697,8 +1672,8 @@
                 </div>
               </div>
             </div>
-            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;">
-              ${mapBtns}
+            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+              ${mapButtons}
               <button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')" aria-label="Delete task">🗑️</button>
             </div>
           </div>
@@ -1742,13 +1717,10 @@
 
     function addCalendarSchedule() {
       const title  = document.getElementById('calQuickTitle').value.trim();
+      const loc    = state.navAssist ? document.getElementById('calQuickLocation').value.trim() : '';
       const time   = document.getElementById('calQuickTime').value;
       const repeat = document.getElementById('calQuickRepeat').value || 'none';
-      const locRaw = document.getElementById('calQuickLocation').value.trim();
       if (!title) return;
-
-      const isIndoor = /\b(room|floor|suite|hall|lobby|desk)\b/i.test(locRaw);
-      const locType  = !locRaw ? 'none' : (isIndoor ? 'indoor' : 'outdoor');
 
       state.tasks.unshift({
         id: 't_' + Date.now(),
@@ -1756,8 +1728,7 @@
         dueDate: state.selectedDate,
         time: time || '',
         repeat,
-        locType,
-        location: locRaw,
+        location: loc,
         streak: 0,
         completed: false,
         category: 'Calendar'
@@ -1770,8 +1741,7 @@
           date: state.selectedDate,
           time,
           repeat,
-          locType,
-          location: locRaw,
+          location: loc,
           enabled: true,
           firedKey: ''
         });
@@ -1813,12 +1783,12 @@
       let html = '';
       dayAlarms.forEach(a => {
         const rep = a.repeat && a.repeat !== 'none' ? ` <span class="repeat-badge">🔁 ${REPEAT_LABELS[a.repeat]}</span>` : '';
-        const loc = (state.navGuide && a.location) ? ` <span class="loc-badge">📍 ${escapeHtml(a.location)}</span>` : '';
+        const loc = (state.navAssist && a.location) ? ` <span class="loc-badge">📍 ${escapeHtml(a.location)}</span>` : '';
         html += `<div class="task-item"><strong>⏰ ${escapeHtml(a.time)} — ${escapeHtml(a.label)}${rep}${loc}</strong></div>`;
       });
       dayTasks.forEach(t => {
         const rep = t.repeat && t.repeat !== 'none' ? ` <span class="repeat-badge">🔁 ${REPEAT_LABELS[t.repeat]}</span>` : '';
-        const loc = (state.navGuide && t.location) ? ` <span class="loc-badge">📍 ${escapeHtml(t.location)}</span>` : '';
+        const loc = (state.navAssist && t.location) ? ` <span class="loc-badge">📍 ${escapeHtml(t.location)}</span>` : '';
         html += `<div class="task-item"><span>✅ ${escapeHtml(t.title)}${rep}${loc}</span></div>`;
       });
       dayNotes.forEach(n => {
@@ -1891,7 +1861,7 @@
     }
 
     /* =====================================================================
-       LIVE CLOCK & SPOKEN REMINDER ALARMS (WITH MAPS / INDOOR DIRECTIONS)
+       LIVE CLOCK & SPOKEN + LOCATION-AWARE REMINDER ALARMS
        ===================================================================== */
     function formatClock(dateObj, includeSeconds) {
       let h = dateObj.getHours();
@@ -1932,23 +1902,19 @@
 
     function testAlarmSound() {
       playChime();
-      if (state.voiceOn) setTimeout(() => speakText('Reminder: Time to take your medicine!'), 750);
+      if (state.voiceOn) setTimeout(() => speakText('Reminder: Team Meeting. Please head to 3rd Floor Room 304.'), 750);
     }
 
     function addAlarm() {
-      const label  = document.getElementById('alarmLabelInput').value.trim() || 'Reminder';
-      const date   = document.getElementById('alarmDateInput').value || todayISO();
-      const time   = document.getElementById('alarmTimeInput').value;
-      const repeat = document.getElementById('alarmRepeatInput').value || 'none';
-      const locRaw = document.getElementById('alarmLocInput').value.trim();
+      const label    = document.getElementById('alarmLabelInput').value.trim() || 'Reminder';
+      const date     = document.getElementById('alarmDateInput').value || todayISO();
+      const time     = document.getElementById('alarmTimeInput').value;
+      const repeat   = document.getElementById('alarmRepeatInput').value || 'none';
+      const location = state.navAssist ? document.getElementById('alarmLocationInput').value.trim() : '';
       if (!time) return;
-
-      const isIndoor = /\b(room|floor|suite|hall|lobby|desk)\b/i.test(locRaw);
-      const locType  = !locRaw ? 'none' : (isIndoor ? 'indoor' : 'outdoor');
-
-      state.alarms.push({ id: 'a_' + Date.now(), label, date, time, repeat, locType, location: locRaw, enabled: true, firedKey: '' });
+      state.alarms.push({ id: 'a_' + Date.now(), label, date, time, repeat, location, enabled: true, firedKey: '' });
       document.getElementById('alarmLabelInput').value = '';
-      document.getElementById('alarmLocInput').value = '';
+      document.getElementById('alarmLocationInput').value = '';
       saveAll();
       renderAlarms();
     }
@@ -1969,23 +1935,31 @@
     function renderAlarms() {
       const box = document.getElementById('alarmList');
       if (!state.alarms.length) {
-        box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">No alarms set yet. Pick a date, repeat option, and time above!</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">No alarms set yet. Pick a date, optional room/address, and time above!</div>`;
         return;
       }
       box.innerHTML = state.alarms.map(a => {
         const rep = a.repeat && a.repeat !== 'none'
           ? `<span class="repeat-badge">🔁 ${REPEAT_LABELS[a.repeat] || a.repeat}</span>`
           : '';
-        const loc = (state.navGuide && a.location)
-          ? `<span class="loc-badge">📍 ${escapeHtml(a.location)}</span>`
-          : '';
+        const showLoc = state.navAssist && a.location;
+        const locBadge = showLoc ? `<span class="loc-badge">📍 ${escapeHtml(a.location)}</span>` : '';
+        let mapBtns = '';
+        if (showLoc && !isIndoorRoomOrFloor(a.location)) {
+          const urls = buildMapUrls(a.location);
+          mapBtns = `
+            <a href="${urls.map}" target="_blank" rel="noopener" class="btn btn-sm">🗺️ Map</a>
+            <a href="${urls.sat}" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite</a>
+          `;
+        }
         return `
           <div class="task-item">
             <div>
               <div style="font-weight:800;font-size:1.1rem;">⏰ ${escapeHtml(a.time)} — ${escapeHtml(a.label)}</div>
-              <div class="task-meta"><span>📅 From ${escapeHtml(a.date)}</span> ${rep} ${loc} <span>• ${a.enabled ? 'Active' : 'Off'}</span></div>
+              <div class="task-meta"><span>📅 From ${escapeHtml(a.date)}</span> ${rep} ${locBadge} <span>• ${a.enabled ? 'Active' : 'Off'}</span></div>
             </div>
-            <div style="display:flex;gap:0.4rem;">
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              ${mapBtns}
               <button type="button" class="btn btn-sm" onclick="toggleAlarm('${a.id}')">${a.enabled ? '🔔 On' : '🔕 Off'}</button>
               <button type="button" class="btn btn-sm btn-danger" onclick="deleteAlarm('${a.id}')">🗑️</button>
             </div>
@@ -1996,8 +1970,8 @@
 
     function readRingingAlarmAloud() {
       const title = document.getElementById('ringTitle').textContent;
-      const loc = document.getElementById('ringLocationText').textContent;
-      speakText('Reminder: ' + title + (loc ? '. ' + loc : ''));
+      const locText = document.getElementById('ringLocationText').textContent;
+      speakText(`Reminder: ${title}. ${locText}`);
     }
 
     function dismissRingingAlarm() {
@@ -2018,7 +1992,6 @@
           date: snoozeDate,
           time: snoozeTime,
           repeat: 'none',
-          locType: a.locType || 'none',
           location: a.location || '',
           enabled: true,
           firedKey: ''
@@ -2050,34 +2023,31 @@
           saveAll();
           playChime();
 
-          const locBox   = document.getElementById('ringLocationBox');
-          const locText  = document.getElementById('ringLocationText');
-          const mapLinks = document.getElementById('ringMapLinks');
-          let spokenExtra = '';
+          const hasLoc = state.navAssist && a.location;
+          const locSpeech = hasLoc ? ' ' + formatLocationSpeech(a.location) : '';
+          if (state.voiceOn) setTimeout(() => speakText('Reminder: ' + a.label + '.' + locSpeech), 750);
 
-          if (state.navGuide && a.location) {
+          document.getElementById('ringTitle').textContent  = a.label;
+          document.getElementById('ringDetail').textContent = `📅 ${curDate} at ${a.time}`;
+
+          const locBox = document.getElementById('ringLocationText');
+          const mapRow = document.getElementById('ringMapLinks');
+          if (hasLoc) {
             locBox.style.display = 'block';
-            if (a.locType === 'indoor') {
-              locText.textContent = `🚪 Head to: ${a.location}`;
-              mapLinks.innerHTML = '';
-              spokenExtra = `. Head to ${a.location}`;
-            } else {
+            locBox.textContent = `📍 ${formatLocationSpeech(a.location)}`;
+            if (!isIndoorRoomOrFloor(a.location)) {
               const urls = buildMapUrls(a.location);
-              locText.textContent = `📍 Travel to: ${a.location}`;
-              mapLinks.innerHTML = `
-                <a href="${urls.mapUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">🗺️ Open Maps</a>
-                <a href="${urls.satUrl}" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite View</a>
-              `;
-              spokenExtra = `. Location: ${a.location}`;
+              document.getElementById('ringMapAnchor').href = urls.map;
+              document.getElementById('ringSatAnchor').href = urls.sat;
+              mapRow.style.display = 'flex';
+            } else {
+              mapRow.style.display = 'none';
             }
           } else {
             locBox.style.display = 'none';
+            mapRow.style.display = 'none';
           }
 
-          if (state.voiceOn) setTimeout(() => speakText('Reminder: ' + a.label + spokenExtra), 750);
-          document.getElementById('ringIcon').textContent   = '⏰';
-          document.getElementById('ringTitle').textContent  = a.label;
-          document.getElementById('ringDetail').textContent = `📅 ${curDate} at ${a.time}`;
           document.getElementById('alarmModal').classList.add('ringing');
         }
       });
@@ -2103,7 +2073,6 @@
           date,
           time,
           repeat: 'none',
-          locType: 'none',
           location: '',
           enabled: true,
           firedKey: ''
@@ -2189,8 +2158,8 @@
           if (Array.isArray(data.contacts)) state.contacts = data.contacts;
           saveAll();
           renderTasks();
-          renderContacts();
           renderDoseLog();
+          renderContacts();
           renderCalendar();
           renderAlarms();
           renderNotes();
@@ -2233,10 +2202,10 @@
     document.getElementById('noteDateInput').value  = todayISO();
     document.getElementById('hourFmtBtn').textContent = state.fmt24 ? '🕒 24-Hour' : '🕒 12-Hour';
 
-    applyFeatureToggles();
+    applyEyeSettings();
     renderTasks();
-    renderContacts();
     renderDoseLog();
+    renderContacts();
     renderCalendar();
     renderAlarms();
     renderNotes();

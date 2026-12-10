@@ -6,12 +6,11 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
-## [v1.6.0] — 2026-12-10 (Smart Battery Guardian & Maps / Satellite / Room Navigator)
+## [v1.6.0] — 2026-12-10 (Mobile/Tablet Battery Watchdog & Room/Maps Contact Navigator)
 
 ### Added
-* **Toggleable Smart Battery Guardian (`🔋 Guard On/Off`):** Monitors tablet/phone battery (`navigator.getBattery()`), alerts at **30%**, repeats every **2% drop** (`28%`, `26%`, `24%`...), and triggers a **Web Audio chime + spoken warning at 10% or lower** (plus a built-in threshold test drawer).
-* **Toggleable Maps, Satellite & Indoor Room/Floor Navigator (`🗺️ Nav On/Off`):** Lets users attach **🚪 Next Room / Floor** instructions or **📍 Street Address / Contact** destinations to tasks, calendar events, and alarms—complete with a **📇 Address Contacts** directory and 1-tap **🗺️ Maps** + **🛰️ Satellite** links.
-
+* **Smart Battery Watchdog (`🔋 Battery On/Off`):** Monitors tablet/phone battery levels when unplugged—reminding at **30%**, repeating every **2% drop** (`30%`, `28%`, `26%`...), and sounding an urgent **chime + spoken alert at 10%**.
+* **Room, Floor & Maps/Satellite Contact Navigator (`🗺️ Nav On/Off`):** Attach floors/rooms (e.g., *"3rd Floor, Room 304"*) or saved contact addresses (`sita_contacts_v1` + `.vcf` import) to tasks and alarms, with spoken room directions and 1-tap **🗺️ Map** and **🛰️ Satellite** links.
 ## [v1.5.0] — 2026-12-10 (Zero-Server Cross-Device Link Sync & Print Sheet)
 
 ### Added
