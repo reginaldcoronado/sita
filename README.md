@@ -1,82 +1,41 @@
-# \# SiTa — Smart Integrated Task \& Triage Assistant (`v1.0.0`)
+# 🌟 SiTa (`v1.6.0`) — Eye-Friendly Mobile & Tablet PWA Assistant
 
-# 
+[![Live App](https://img.shields.io/badge/Live%20PWA-sita--dxk.pages.dev-1d4ed8?style=for-the-badge)](https://sita-dxk.pages.dev/)
+[![Showcase](https://img.shields.io/badge/Showcase-sita--dxk.pages.dev%2Flaunch-15803d?style=for-the-badge)](https://sita-dxk.pages.dev/launch)
+[![Version](https://img.shields.io/badge/Version-v1.6.0-b45309?style=for-the-badge)](./CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4b5563?style=for-the-badge)](./LICENSE)
 
-# \[![Live on Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-sita--dxk.pages.dev-10b981?style=flat-square)](https://sita-dxk.pages.dev/)
+**SiTa** (*Simple To-Do Assistant*) is a zero-server, eye-friendly (WCAG AAA high-contrast Light/Dark + `A` / `A+` / `A++` font scaling) Progressive Web App designed for phones, tablets, desktops, and compact smartwatches (`≤ 340px`).
 
-# \[!\[PWA Ready](https://img.shields.io/badge/PWA-Android%20%26%20iOS%20Ready-3b82f6?style=flat-square)](https://sita.pages.dev/)
+---
 
-# \[!\[License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+## ✨ What's New in `v1.6.0`
+* **🔋 Smart Mobile/Tablet Battery Watchdog (`🔋 Battery On/Off` | `sita_battery_watch_v1`):**
+  * Uses the Battery Status API (`navigator.getBattery()`) to watch unplugged tablet and phone battery levels.
+  * Triggers spoken + banner recharge reminders starting at **30%**, repeating every **2% drop** (`30%`, `28%`, `26%`, ..., `12%`), and sounding a **Web Audio chime + urgent spoken alert at 10%** (and every 2% below 10% until plugged in).
+  * Includes desktop test triggers (`🧪 Test 30% Notice` & `🔔 Test 10% Chime Alert`) inside the Battery Watchdog drawer.
+* **🗺️ Floor, Room & Address Contact Navigator (`🗺️ Nav On/Off` | `sita_nav_assist_v1`):**
+  * Attach an indoor **Floor / Room** (e.g., *"3rd Floor, Room 304"*) or **Street Address** to tasks, calendar events, and alarms—or let **SiTa Lite AI** extract rooms automatically from phrases like *"Meeting Room 304 tomorrow at 2pm"*.
+  * Built-in **📇 Saved Address Contacts & Places** (`sita_contacts_v1`) with manual place entry and `.vcf` vCard contact file import.
+  * When an alarm rings, SiTa speaks the room or destination aloud and displays 1-tap **🗺️ Map** and **🛰️ Satellite** launch buttons (`google.com/maps`) for outside addresses.
 
-# 
+---
 
-# \*\*SiTa (`v1.0.0`)\*\* is a zero-dependency, offline-first Progressive Web App (PWA) spun out from \*\*Simple To-Do Assistant v13\*\* into an independent productivity workspace. It combines a full task and Pomodoro focus engine with \*\*Universal Email Triage\*\*, \*\*Save-Anywhere local storage\*\*, and \*\*SiTa Lite AI\*\*.
+## 🚀 Core Features
+* **🧠 SiTa Lite AI (`< 15 KB`, Offline Heuristic NLP):** Automatically detects dates (*"today"*, *"tomorrow"*, *"next Friday"*, *"in 3 days"*), times, recurring schedules (*"every day/week/month"*), and floor/room locations.
+* **🎤 Voice Input & Spoken Read-Aloud (`🔊 Voice On/Off`):** Dictate tasks and sticky notes hands-free via Web Speech API and hear spoken alarm announcements via `speechSynthesis`.
+* **💊 Medicine & Daily Routine Quick-Fill + Dose Log (`sita_dose_log_v1`):** 1-tap Morning/Evening medicine scheduling with streak tracking and printable timestamped dose history.
+* **📅 Infinite Calendar (`sita_tasks_v1` / `sita_alarms_v1`):** Jump to any month or year (`1–99999`), view recurring task/alarm dots, and schedule directly on any day.
+* **⏰ Live Clock, Pomodoro Focus Timer (`sita_pomo_stats_v1`) & Snooze Alarms:** `25m` Focus / `5m` Short Break / `15m` Long Break sessions with daily completion badges, Web Audio chimes, and 5-minute alarm snooze.
+* **📝 Color-Coded Sticky Notes Wall (`sita_notes_v1`):** Sunny Yellow, Mint Green, Sky Blue, and Rose Pink notes with optional calendar/alarm pinning and Read-Aloud playback.
+* **📲 Zero-Server Cross-Device Sync (`#import=...`):** Compresses tasks, alarms, sticky notes, dose history, and saved places into a private URL hash—no cloud account or database required.
+* **💾 Save-Anywhere Backup & Offline PWA (`sw.js`):** Native File System Access (`window.showSaveFilePicker()`) with `.json` download fallback and offline Service Worker caching (`sita-pwa-cache-v1.6.0`).
 
-# 
+---
 
-# \---
-
-# 
-
-# \## Core Capabilities
-
-# 
-
-# 1\. \*\*Task \& Pomodoro Focus Engine (v13 Baseline):\*\*
-
-# &#x20;  \* Live Summary Stats Bar tracking active tasks, completed tasks, completion percentage, Pomodoro sessions, and total focus duration (`Xh Ym`).
-
-# &#x20;  \* Customizable Focus / Short Break / Long Break durations, Daily Goal progress bar, auto-cycle toggle, Web Audio chime, nested subtasks, notes, daily/weekly recurring tasks, drag-and-drop sorting, and keyboard shortcuts (`Alt+N`, `Alt+P`, `Alt+T`).
-
-# 2\. \*\*Universal Email Triage \& Plug-In Bridge:\*\*
-
-# &#x20;  \* Drag-and-drop `.eml` / `.msg` / `.mbox` files or paste raw email threads from \*\*any\*\* provider (Gmail, Outlook, Yahoo, Proton, Apple Mail) to auto-classify (`Action`, `Follow-Up`, `Reference`, `Low`) and convert into actionable tasks.
-
-# 3\. \*\*Save-Anywhere Local Storage Engine:\*\*
-
-# &#x20;  \* Uses the native File System Access API (`window.showSaveFilePicker()`) on desktop Chromium browsers to write/overwrite `sita-workspace.json` directly into any local folder, USB drive, or synced OneDrive/Google Drive directory, with automatic mobile `.json` / `.csv` download fallback.
-
-# 4\. \*\*SiTa Lite AI (On-Device Heuristic NLP):\*\*
-
-# &#x20;  \* Instant zero-latency local parser that auto-detects urgency, due dates (\*today\*, \*tomorrow\*, \*next week\*), categories, 3-bullet email summaries, and 3-step subtask breakdowns completely offline.
-
-# 5\. \*\*Mobile PWA Portability:\*\*
-
-# &#x20;  \* Includes `manifest.json` and dual-mode `sw.js` Service Worker caching for one-tap \*\*Add to Home Screen\*\* installation on Android and iOS.
-
-# 
-
-# \---
-
-# 
-
-# \## White-Label `localStorage` Schema
-
-# 
-
-# \* `sita\_tasks\_v1` — Task items, subtasks, notes, and per-task Pomodoro counters
-
-# \* `sita\_pomo\_stats\_v1` / `sita\_pomo\_config\_v1` — Focus telemetry and timer durations
-
-# \* `sita\_emails\_v1` — Universal Email Triage queue
-
-# \* `sita\_profile\_v1` — Custom Workspace title, display name, and optional Hub link
-
-# \* `sita\_theme\_v1`, `sita\_sort\_pref\_v1`, `sita\_auto\_cycle\_v1` — UI and workflow preferences
-
-# 
-
-# \---
-
-# 
-
-# \## Deployment (Cloudflare Pages \& GitHub Pages)
-
-# 
-
-# \* \*\*Build Command:\*\* \*(leave blank — zero build step)\*
-
-# \* \*\*Build Output Directory:\*\* `/`
-
-# \* \*\*Live Edge URL:\*\* \[https://sita.pages.dev/](https://sita.pages.dev/)
-
+## 🗂️ Repository Files
+* `index.html` — Standalone single-file SiTa `v1.6.0` web application
+* `sw.js` — Offline Service Worker (`sita-pwa-cache-v1.6.0`)
+* `manifest.json` — W3C Web App Manifest for Android Chrome & iOS Safari home-screen installation
+* `launch.html` & `_redirects` — Standalone showcase landing page (`/launch`) and edge redirects
+* `CHANGELOG.md` & `LICENSE` — Version history and MIT License
