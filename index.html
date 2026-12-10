@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SiTa v1.4.0 — Smart AI Tasks, Pomodoro Focus Timer, Voice, Medicine Log & Calendar</title>
-  <meta name="description" content="Eye-friendly, Grade-1 simple voice & AI-parsed task manager, Pomodoro focus timer, medicine dose history log, alarm clock, infinite calendar, sticky notepad, and offline PWA." />
-  <meta property="og:title" content="SiTa v1.4.0 — Smart AI Tasks, Pomodoro Timer & Calendar" />
+  <title>SiTa v1.5.0 — Cross-Device Sync, AI Tasks, Pomodoro, Voice, Medicine Log & Calendar</title>
+  <meta name="description" content="Eye-friendly, Grade-1 simple voice & AI-parsed task manager, zero-server cross-device link sync, Pomodoro focus timer, medicine dose history log, alarm clock, infinite calendar, sticky notepad, and offline PWA." />
+  <meta property="og:title" content="SiTa v1.5.0 — Cross-Device Sync, Smart AI Tasks & Calendar" />
   <meta property="og:url" content="https://sita-dxk.pages.dev/" />
   <meta name="theme-color" content="#faf8f5" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -364,7 +364,7 @@
     .sticky-blue   { background: #bae6fd; }
     .sticky-pink   { background: #fbcfe8; }
 
-    /* MODAL BACKDROP (ALARM & HOW-TO GUIDE) */
+    /* MODAL BACKDROP (ALARM, HOW-TO & CROSS-DEVICE SYNC) */
     .alarm-modal {
       display: none;
       position: fixed;
@@ -388,7 +388,7 @@
       text-align: center;
     }
 
-    /* PRINT DOSE LOG SHEET */
+    /* PRINT SCHEDULE & DOSE LOG SHEET */
     @media print {
       .topbar, .nav-bar, .btn, .input-row, .alarm-modal { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; padding: 0; }
@@ -411,14 +411,15 @@
   <header class="topbar">
     <div class="brand">
       <span>🌟 SiTa</span>
-      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.4.0</span>
+      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.5.0</span>
       <button type="button" class="live-pill" id="headerClockBtn" onclick="switchView('clock')" title="Open Clock, Pomodoro & Alarms">--:--</button>
     </div>
 
-    <div class="eye-controls" role="group" aria-label="Eye & Voice Comfort Controls">
+    <div class="eye-controls" role="group" aria-label="Eye, Voice & Sync Controls">
       <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
       <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
       <button type="button" class="btn btn-sm" id="voiceToggleBtn" onclick="toggleSpeakAloud()" aria-label="Toggle Spoken Alarms">🔊 Voice On</button>
+      <button type="button" class="btn btn-sm" onclick="openSyncModal()" aria-label="Sync Tasks and Alarms to Another Device">📲 Sync Devices</button>
       <button type="button" class="btn btn-sm btn-primary" onclick="openHowToModal()" aria-label="Open Quick Instructions">❓ How-To</button>
       <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
     </div>
@@ -460,6 +461,8 @@
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between;">
           <span id="todaySummary" style="font-weight:700;color:var(--text-muted);">0 tasks active</span>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="openSyncModal()">📲 Sync Link</button>
+            <button type="button" class="btn btn-sm" onclick="window.print()">🖨️ Print</button>
             <button type="button" class="btn btn-sm" onclick="exportBackup()">💾 Save Backup</button>
             <label class="btn btn-sm" style="cursor:pointer;">📂 Load <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
           </div>
@@ -644,35 +647,80 @@
     </button>
   </nav>
 
+  <!-- ZERO-SERVER CROSS-DEVICE SYNC MODAL (SEND OR RECEIVE LINK) -->
+  <div class="alarm-modal" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle" onclick="if(event.target===this) closeSyncModal()">
+    <div class="alarm-box" style="max-width:620px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
+        <h2 id="syncModalTitle" style="margin:0;">📲 Zero-Server Cross-Device Sync</h2>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeSyncModal()" aria-label="Close Sync Window">✖ Close</button>
+      </div>
+
+      <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
+        <h3>1. 📤 Send to Your Phone, Tablet, or Second PC</h3>
+        <p style="margin:0 0 0.6rem 0;color:var(--text-muted);font-weight:600;">Your tasks, medicine alarms, and sticky notes are packed directly inside this private link—nothing is stored on any server.</p>
+        <textarea id="syncShareUrlBox" rows="3" readonly style="width:100%;font-size:0.85rem;"></textarea>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.6rem;">
+          <button type="button" class="btn btn-primary" onclick="copySyncLink()">📋 Copy Sync Link</button>
+          <button type="button" class="btn" id="nativeShareBtn" style="display:none;" onclick="nativeShareSyncLink()">📤 Share to Phone / Email</button>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--bg);margin-bottom:0.5rem;">
+        <h3>2. 📥 Paste a Sync Link From Another Device</h3>
+        <div class="input-row" style="margin-bottom:0.5rem;">
+          <input type="text" id="syncPasteInput" placeholder="Paste a SiTa #import=... link here..." aria-label="Paste SiTa sync link" />
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="importFromSyncInput('merge')">➕ Merge With Current</button>
+          <button type="button" class="btn" onclick="importFromSyncInput('replace')">🔄 Replace All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCOMING SYNC LINK CONFIRMATION MODAL -->
+  <div class="alarm-modal" id="incomingSyncModal" role="dialog" aria-modal="true" aria-labelledby="incomingSyncTitle">
+    <div class="alarm-box" style="max-width:480px;border-color:var(--success);">
+      <div style="font-size:2.6rem;">📲</div>
+      <h2 id="incomingSyncTitle">Incoming Device Sync!</h2>
+      <p id="incomingSyncSummary" style="font-weight:700;color:var(--text-muted);"></p>
+      <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem;">
+        <button type="button" class="btn btn-primary" onclick="applyPendingSync('merge')">➕ Merge Items</button>
+        <button type="button" class="btn" onclick="applyPendingSync('replace')">🔄 Replace All</button>
+        <button type="button" class="btn btn-danger" onclick="cancelPendingSync()">✖ Ignore</button>
+      </div>
+    </div>
+  </div>
+
   <!-- DEDICATED HOW-TO & QUICK INSTRUCTIONS MODAL -->
   <div class="alarm-modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" onclick="if(event.target===this) closeHowToModal()">
     <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
-        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.4.0)</h2>
+        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.5.0)</h2>
         <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>1. 🧠 Smart AI Natural-Language Tasks &amp; Voice Input</h3>
+        <h3>1. 📲 Zero-Server Cross-Device Sync</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Type or Speak Naturally:</strong> Enter <em>"Dentist tomorrow at 2pm"</em>, <em>"Pay water bill next Friday"</em>, or <em>"Take vitamins every day at 8am"</em>—<strong>SiTa Lite AI</strong> automatically fills in the date, alarm time, and repeat schedule!</li>
-          <li><strong>Daily Medicine &amp; Dose Log:</strong> Tap <strong>💊 + Morning Meds</strong> or check off any recurring task to save an exact timestamp in <strong>📋 Medicine &amp; Routine Dose History Log</strong>.</li>
+          <li><strong>Laptop to Phone in 1 Tap:</strong> Tap <strong>📲 Sync Devices</strong> in the top bar, tap <strong>📋 Copy Sync Link</strong> (or <strong>📤 Share</strong>), and open that link on your phone or second computer.</li>
+          <li><strong>Private &amp; Account-Free:</strong> Your tasks, alarms, and sticky notes travel inside the link itself—no cloud accounts needed.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>2. 🍅 Pomodoro Focus Timer, 📅 Calendar &amp; 📝 Sticky Notes</h3>
+        <h3>2. 🧠 Smart AI Tasks, Voice Input &amp; Medicine Log</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Pomodoro Focus Ring:</strong> Open <strong>⏰ Clock</strong> and tap <strong>▶️ Start Focus</strong> for a 25-minute focus timer with chimes and spoken alerts.</li>
-          <li><strong>Eye &amp; Voice Comfort:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong>, <strong>🔍 A / A+ / A++</strong> for larger letters, or <strong>🔊 Voice On</strong> to hear reminders spoken aloud.</li>
+          <li><strong>Type or Speak Naturally:</strong> Enter <em>"Dentist tomorrow at 2pm"</em> or <em>"Take vitamins every day at 8am"</em>—<strong>SiTa Lite AI</strong> automatically fills in the date, alarm time, and repeat schedule!</li>
+          <li><strong>Daily Medicine &amp; Dose Log:</strong> Tap <strong>💊 + Morning Meds</strong> or check off any recurring task to save an exact timestamp in <strong>📋 Medicine &amp; Routine Dose History Log</strong>.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
-        <h3>3. 🌐 Install on Phone/Tablet &amp; Save Your Data</h3>
+        <h3>3. 🍅 Pomodoro Focus Timer, Install &amp; Offline Backup</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Web Link:</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on any device and tap <strong>📲 Install</strong> (or Safari <strong>Share → Add to Home Screen</strong>).</li>
-          <li><strong>Save Backup:</strong> Tap <strong>💾 Save Backup</strong> on <strong>✅ Today</strong> to export a <code>.json</code> backup anytime.</li>
+          <li><strong>Pomodoro Focus Timer:</strong> Open <strong>⏰ Clock</strong> and tap <strong>▶️ Start Focus</strong> for a 25-minute timer with chimes and spoken alerts.</li>
+          <li><strong>Install &amp; Backup:</strong> Open <strong>https://sita-dxk.pages.dev/</strong>, tap <strong>📲 Install</strong> (or Safari <strong>Share → Add to Home Screen</strong>), or tap <strong>💾 Save Backup</strong> for a <code>.json</code> file.</li>
         </ul>
       </div>
 
@@ -759,8 +807,6 @@
 
     /* =====================================================================
        SITA LITE AI — ZERO-DEPENDENCY NATURAL LANGUAGE PARSER (< 15 KB)
-       Extracts date ("tomorrow", "next Friday", "in 3 days"), time ("at 2pm",
-       "8:30 am"), and repeat ("every day", "weekly", "monthly")
        ===================================================================== */
     function parseNaturalTask(rawText, defaultDate, defaultTime, defaultRepeat) {
       let text = String(rawText || '').trim();
@@ -769,7 +815,6 @@
       let repeat = defaultRepeat || 'none';
       let aiDetected = [];
 
-      // 1. Detect recurrence phrases
       if (/\b(every\s*day|daily)\b/i.test(text)) {
         repeat = 'daily';
         text = text.replace(/\b(every\s*day|daily)\b/gi, '');
@@ -784,7 +829,6 @@
         aiDetected.push('Every Month');
       }
 
-      // 2. Detect relative dates ("today", "tomorrow", "in N days", "next Monday..Sunday")
       const now = new Date();
       if (/\btomorrow\b/i.test(text)) {
         const d = new Date(now);
@@ -820,7 +864,6 @@
         }
       }
 
-      // 3. Detect clock times ("at 2pm", "at 8:30 am", "14:00")
       const timeMatch = text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i) || text.match(/\bat\s+(\d{1,2}):(\d{2})\b/i);
       if (timeMatch) {
         let hrs = parseInt(timeMatch[1], 10);
@@ -835,7 +878,6 @@
         }
       }
 
-      // Clean leftover filler connectors
       const cleanTitle = text.replace(/\s+(on|at|by)\s*$/i, '').replace(/\s{2,}/g, ' ').trim() || rawText.trim();
       return { title: cleanTitle, date, time, repeat, aiDetected };
     }
@@ -860,7 +902,8 @@
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: todayISO(),
-      ringingAlarmId: null
+      ringingAlarmId: null,
+      pendingSyncPayload: null
     };
 
     function saveAll() {
@@ -878,6 +921,149 @@
       el.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 4800);
+    }
+
+    /* =====================================================================
+       ZERO-SERVER CROSS-DEVICE SYNC (UNICODE-SAFE BASE64URL #import=...)
+       ===================================================================== */
+    function encodeSyncPayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSyncPayload(token) {
+      const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function buildSyncUrl() {
+      const compact = {
+        v: '1.5.0',
+        t: state.tasks.slice(0, 60),
+        a: state.alarms.slice(0, 40),
+        n: state.notes.slice(0, 30),
+        d: state.doseLog.slice(0, 30)
+      };
+      const base = window.location.origin + window.location.pathname;
+      return base + '#import=' + encodeSyncPayload(compact);
+    }
+
+    function openSyncModal() {
+      document.getElementById('syncShareUrlBox').value = buildSyncUrl();
+      if (navigator.share) document.getElementById('nativeShareBtn').style.display = 'inline-flex';
+      document.getElementById('syncModal').classList.add('ringing');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModal').classList.remove('ringing');
+    }
+
+    async function copySyncLink() {
+      const box = document.getElementById('syncShareUrlBox');
+      box.select();
+      try {
+        await navigator.clipboard.writeText(box.value);
+        showToast('📋 Sync link copied! Open it on your phone or second PC.');
+      } catch (e) {
+        document.execCommand('copy');
+        showToast('📋 Sync link copied!');
+      }
+    }
+
+    async function nativeShareSyncLink() {
+      if (!navigator.share) return;
+      try {
+        await navigator.share({
+          title: 'SiTa Schedule & Medicine Sync',
+          text: 'Open this link to load my SiTa tasks, medicine alarms, and sticky notes:',
+          url: document.getElementById('syncShareUrlBox').value
+        });
+      } catch (e) {}
+    }
+
+    function mergeById(existing, incoming) {
+      const map = new Map(existing.map(item => [item.id, item]));
+      incoming.forEach(item => { if (item && item.id) map.set(item.id, item); });
+      return Array.from(map.values());
+    }
+
+    function integrateSyncData(data, mode) {
+      const incTasks  = Array.isArray(data.t) ? data.t : [];
+      const incAlarms = Array.isArray(data.a) ? data.a : [];
+      const incNotes  = Array.isArray(data.n) ? data.n : [];
+      const incLog    = Array.isArray(data.d) ? data.d : [];
+
+      if (mode === 'replace') {
+        state.tasks   = incTasks;
+        state.alarms  = incAlarms;
+        state.notes   = incNotes;
+        state.doseLog = incLog;
+      } else {
+        state.tasks   = mergeById(state.tasks, incTasks);
+        state.alarms  = mergeById(state.alarms, incAlarms);
+        state.notes   = mergeById(state.notes, incNotes);
+        state.doseLog = mergeById(state.doseLog, incLog);
+      }
+
+      saveAll();
+      renderTasks();
+      renderDoseLog();
+      renderCalendar();
+      renderAlarms();
+      renderNotes();
+      showToast(`📲 Synced ${incTasks.length} tasks, ${incAlarms.length} alarms & ${incNotes.length} notes!`);
+    }
+
+    function importFromSyncInput(mode) {
+      const raw = document.getElementById('syncPasteInput').value.trim();
+      if (!raw) return;
+      const idx = raw.indexOf('#import=');
+      const token = idx !== -1 ? raw.slice(idx + 8) : raw;
+      try {
+        const data = decodeSyncPayload(token);
+        integrateSyncData(data, mode);
+        document.getElementById('syncPasteInput').value = '';
+        closeSyncModal();
+      } catch (e) {
+        showToast('⚠️ Invalid sync link — please copy the full link and try again.');
+      }
+    }
+
+    function checkIncomingHashSync() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#import=')) return;
+      const token = hash.slice(8);
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        const data = decodeSyncPayload(token);
+        state.pendingSyncPayload = data;
+        const tCount = (data.t || []).length;
+        const aCount = (data.a || []).length;
+        const nCount = (data.n || []).length;
+        document.getElementById('incomingSyncSummary').textContent =
+          `Found ${tCount} task${tCount===1?'':'s'}, ${aCount} alarm${aCount===1?'':'s'}, and ${nCount} sticky note${nCount===1?'':'s'}.`;
+        document.getElementById('incomingSyncModal').classList.add('ringing');
+      } catch (e) {}
+    }
+
+    function applyPendingSync(mode) {
+      if (state.pendingSyncPayload) {
+        integrateSyncData(state.pendingSyncPayload, mode);
+        state.pendingSyncPayload = null;
+      }
+      document.getElementById('incomingSyncModal').classList.remove('ringing');
+    }
+
+    function cancelPendingSync() {
+      state.pendingSyncPayload = null;
+      document.getElementById('incomingSyncModal').classList.remove('ringing');
     }
 
     /* =====================================================================
@@ -1568,7 +1754,7 @@
        SAVE-ANYWHERE BACKUP & RESTORE
        ===================================================================== */
     async function exportBackup() {
-      const payload = JSON.stringify({ version: '1.4.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
+      const payload = JSON.stringify({ version: '1.5.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
       if (window.showSaveFilePicker) {
         try {
           const handle = await window.showSaveFilePicker({
@@ -1651,6 +1837,7 @@
     renderAlarms();
     renderNotes();
     renderPomo();
+    checkIncomingHashSync();
     tickClock();
     setInterval(tickClock, 1000);
   </script>

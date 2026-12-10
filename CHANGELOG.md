@@ -6,6 +6,13 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.5.0] — 2026-12-10 (Zero-Server Cross-Device Link Sync & Print Sheet)
+
+### Added
+* **Zero-Server Cross-Device Sync (`📲 Sync Devices`):** Generates a self-contained, Unicode-safe URL hash (`#import=...`) carrying tasks, recurring medicine alarms, sticky notes, and dose logs across devices without cloud servers or accounts.
+* **Incoming Sync Merge / Replace Prompt & Privacy Hash Scrub:** Automatically detects incoming `#import=` links, prompts to Merge or Replace, and cleans the URL bar via `history.replaceState`.
+* **One-Tap Print Button (`🖨️ Print`)** on **✅ Today** for clean `@media print` schedule and dose sheets.
+
 ## [v1.4.0] — 2026-12-10 (SiTa Lite AI Smart Parser & Pomodoro Focus Timer)
 
 ### Added
