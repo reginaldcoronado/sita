@@ -2,7 +2,7 @@
 
 # 
 
-# \[!\[Live on Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-sita.pages.dev-10b981?style=flat-square)](https://sita.pages.dev/)
+# \[![Live on Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-sita--dxk.pages.dev-10b981?style=flat-square)](https://sita-dxk.pages.dev/)
 
 # \[!\[PWA Ready](https://img.shields.io/badge/PWA-Android%20%26%20iOS%20Ready-3b82f6?style=flat-square)](https://sita.pages.dev/)
 
