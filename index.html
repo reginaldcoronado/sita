@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SiTa v1.3.0 — Voice Tasks, Medicine Dose Log, Infinite Calendar & Sticky Notes</title>
-  <meta name="description" content="Eye-friendly, Grade-1 simple voice-enabled recurring task manager, medicine dose history log, alarm clock, infinite calendar, sticky notepad, and offline PWA." />
-  <meta property="og:title" content="SiTa v1.3.0 — Voice Tasks, Medicine Dose Log & Calendar" />
+  <title>SiTa v1.4.0 — Smart AI Tasks, Pomodoro Focus Timer, Voice, Medicine Log & Calendar</title>
+  <meta name="description" content="Eye-friendly, Grade-1 simple voice & AI-parsed task manager, Pomodoro focus timer, medicine dose history log, alarm clock, infinite calendar, sticky notepad, and offline PWA." />
+  <meta property="og:title" content="SiTa v1.4.0 — Smart AI Tasks, Pomodoro Timer & Calendar" />
   <meta property="og:url" content="https://sita-dxk.pages.dev/" />
   <meta name="theme-color" content="#faf8f5" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -314,7 +314,7 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
     .cal-day.selected .dot { background: var(--primary-text); }
 
-    /* CLOCK & ALARMS */
+    /* CLOCK, POMODORO & ALARMS */
     .big-clock {
       text-align: center;
       padding: 1rem 0.5rem;
@@ -326,6 +326,23 @@
 
     .big-clock-time { font-size: 2.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
     .big-clock-date { font-size: 1rem; font-weight: 700; color: var(--text-muted); }
+
+    .pomo-progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0;
+    }
+
+    .pomo-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--primary);
+      transition: width 0.4s ease;
+    }
 
     /* STICKY NOTES WALL */
     .sticky-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.85rem; }
@@ -394,8 +411,8 @@
   <header class="topbar">
     <div class="brand">
       <span>🌟 SiTa</span>
-      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.3.0</span>
-      <button type="button" class="live-pill" id="headerClockBtn" onclick="switchView('clock')" title="Open Clock & Alarms">--:--</button>
+      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.4.0</span>
+      <button type="button" class="live-pill" id="headerClockBtn" onclick="switchView('clock')" title="Open Clock, Pomodoro & Alarms">--:--</button>
     </div>
 
     <div class="eye-controls" role="group" aria-label="Eye & Voice Comfort Controls">
@@ -413,13 +430,13 @@
     <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
     <!-- =========================================================
-         TAB 1: TODAY (VOICE + RECURRING MEDICINE + DOSE HISTORY LOG)
+         TAB 1: TODAY (SITA LITE AI + VOICE + MEDICINE DOSE LOG)
          ========================================================= -->
     <section id="view-today" class="view active" aria-label="Today Tasks">
       <div class="card">
         <h2>✅ What Should We Do Today?</h2>
         <div class="input-row">
-          <input type="text" id="taskInput" placeholder="Type or tap Speak (e.g., 💊 Take morning medicine)..." aria-label="New task name" />
+          <input type="text" id="taskInput" placeholder='Try "Dentist tomorrow at 2pm" or tap 🎤 Speak...' aria-label="New task name" />
           <button type="button" class="btn voice-only-btn" id="micTaskBtn" onclick="startVoiceInput('taskInput', 'micTaskBtn')" style="display:none;" aria-label="Speak your task">🎤 Speak</button>
           <select id="taskRepeatInput" aria-label="How often should this repeat?">
             <option value="none">🔁 Once</option>
@@ -465,7 +482,7 @@
         </div>
       </details>
 
-      <!-- COLLAPSIBLE EXTRA TOOLS (EMAIL TRIAGE) -->
+      <!-- COLLAPSIBLE EXTRA TOOLS (EMAIL TRIAGE WITH LITE AI) -->
       <details class="card">
         <summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;">📥 Extra Tools: Paste Email to Create Task</summary>
         <div style="margin-top:0.75rem;">
@@ -517,9 +534,9 @@
     </section>
 
     <!-- =========================================================
-         TAB 3: CLOCK & RECURRING REMINDER ALARMS
+         TAB 3: CLOCK, POMODORO FOCUS TIMER & REMINDER ALARMS
          ========================================================= -->
-    <section id="view-clock" class="view" aria-label="Clock and Alarms">
+    <section id="view-clock" class="view" aria-label="Clock, Pomodoro and Alarms">
       <div class="card">
         <div class="big-clock">
           <div class="big-clock-time" id="bigClockTime">12:00:00 PM</div>
@@ -527,6 +544,32 @@
           <div style="margin-top:0.65rem;display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="toggle24Hour()" id="hourFmtBtn">🕒 12-Hour</button>
             <button type="button" class="btn btn-sm" onclick="testAlarmSound()">🔔 Test Chime &amp; Voice</button>
+          </div>
+        </div>
+
+        <!-- POMODORO FOCUS & BREAK RING -->
+        <div class="card" style="background:var(--surface-alt);margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <h3 style="margin:0;">🍅 Pomodoro Focus Timer</h3>
+            <span class="streak-badge" id="pomoStatsBadge">🍅 0 Sessions Today</span>
+          </div>
+
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.7rem;">
+            <button type="button" class="btn btn-sm btn-primary" id="pomoModeFocus" onclick="setPomoMode('focus', 25)">🍅 25m Focus</button>
+            <button type="button" class="btn btn-sm" id="pomoModeShort" onclick="setPomoMode('short', 5)">☕ 5m Break</button>
+            <button type="button" class="btn btn-sm" id="pomoModeLong" onclick="setPomoMode('long', 15)">🌿 15m Long Break</button>
+          </div>
+
+          <div style="text-align:center;margin-top:0.85rem;">
+            <div id="pomoModeLabel" style="font-weight:800;color:var(--primary);">Focus Session</div>
+            <div class="big-clock-time" id="pomoCountdown">25:00</div>
+            <div class="pomo-progress-wrap" aria-hidden="true">
+              <div class="pomo-progress-bar" id="pomoProgressBar"></div>
+            </div>
+            <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="pomoStartPauseBtn" onclick="togglePomoTimer()">▶️ Start Focus</button>
+              <button type="button" class="btn" onclick="resetPomoTimer()">🔄 Reset</button>
+            </div>
           </div>
         </div>
 
@@ -605,34 +648,31 @@
   <div class="alarm-modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" onclick="if(event.target===this) closeHowToModal()">
     <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
-        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.3.0)</h2>
+        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.4.0)</h2>
         <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>1. 🌐 How to Access &amp; Install on Any Device</h3>
+        <h3>1. 🧠 Smart AI Natural-Language Tasks &amp; Voice Input</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Web Link (Any Browser):</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on your laptop, tablet, phone, or smartwatch browser.</li>
-          <li><strong>Android / Desktop Chrome &amp; Edge:</strong> Tap <strong>📲 Install</strong> in the top bar (or browser menu → <em>Install App</em>) to put SiTa on your home screen.</li>
-          <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon (<code>□↑</code>), scroll down, and tap <strong>Add to Home Screen</strong>.</li>
-          <li><strong>Eye &amp; Voice Comfort:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong>, <strong>🔍 A / A+ / A++</strong> for larger letters, or <strong>🔊 Voice On</strong> to hear reminders spoken aloud.</li>
+          <li><strong>Type or Speak Naturally:</strong> Enter <em>"Dentist tomorrow at 2pm"</em>, <em>"Pay water bill next Friday"</em>, or <em>"Take vitamins every day at 8am"</em>—<strong>SiTa Lite AI</strong> automatically fills in the date, alarm time, and repeat schedule!</li>
+          <li><strong>Daily Medicine &amp; Dose Log:</strong> Tap <strong>💊 + Morning Meds</strong> or check off any recurring task to save an exact timestamp in <strong>📋 Medicine &amp; Routine Dose History Log</strong>.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-        <h3>2. 🎤 Voice Input, Daily Medicine &amp; Dose History Log</h3>
+        <h3>2. 🍅 Pomodoro Focus Timer, 📅 Calendar &amp; 📝 Sticky Notes</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Tap-to-Speak:</strong> Tap <strong>🎤 Speak</strong> next to the task or note box to dictate hands-free.</li>
-          <li><strong>Daily Medicine Routines:</strong> Tap <strong>💊 + Morning Meds</strong> or choose <strong>🔁 Every Day</strong>. Checking it off rolls it to tomorrow and saves an exact timestamp in <strong>📋 Medicine &amp; Routine Dose History Log</strong>!</li>
-          <li><strong>📅 Calendar, ⏰ Clock &amp; 📝 Notes:</strong> Browse any year forever, set daily spoken alarms, or tap <strong>🔊 Read</strong> on any Sticky Note.</li>
+          <li><strong>Pomodoro Focus Ring:</strong> Open <strong>⏰ Clock</strong> and tap <strong>▶️ Start Focus</strong> for a 25-minute focus timer with chimes and spoken alerts.</li>
+          <li><strong>Eye &amp; Voice Comfort:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong>, <strong>🔍 A / A+ / A++</strong> for larger letters, or <strong>🔊 Voice On</strong> to hear reminders spoken aloud.</li>
         </ul>
       </div>
 
       <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
-        <h3>3. 💾 How to Download Your Data or Offline App</h3>
+        <h3>3. 🌐 Install on Phone/Tablet &amp; Save Your Data</h3>
         <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-          <li><strong>Save Your Data:</strong> On <strong>✅ Today</strong>, tap <strong>💾 Save Backup</strong> to save a <code>.json</code> file anywhere on your computer or phone. Tap <strong>📂 Load</strong> anytime to restore it.</li>
-          <li><strong>Download Offline App:</strong> Visit <strong>github.com/reginaldcoronado/sita</strong>, click <strong>&lt;&gt; Code → Download ZIP</strong>, unzip it, and open <code>index.html</code> offline anytime.</li>
+          <li><strong>Web Link:</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on any device and tap <strong>📲 Install</strong> (or Safari <strong>Share → Add to Home Screen</strong>).</li>
+          <li><strong>Save Backup:</strong> Tap <strong>💾 Save Backup</strong> on <strong>✅ Today</strong> to export a <code>.json</code> backup anytime.</li>
         </ul>
       </div>
 
@@ -661,14 +701,15 @@
        STATE & WHITE-LABEL LOCALSTORAGE
        ===================================================================== */
     const KEYS = {
-      tasks:   'sita_tasks_v1',
-      theme:   'sita_theme_v1',
-      scale:   'sita_font_scale_v1',
-      alarms:  'sita_alarms_v1',
-      notes:   'sita_notes_v1',
-      fmt24:   'sita_clock_24h_v1',
-      doseLog: 'sita_dose_log_v1',
-      voiceOn: 'sita_voice_aloud_v1'
+      tasks:     'sita_tasks_v1',
+      theme:     'sita_theme_v1',
+      scale:     'sita_font_scale_v1',
+      alarms:    'sita_alarms_v1',
+      notes:     'sita_notes_v1',
+      fmt24:     'sita_clock_24h_v1',
+      doseLog:   'sita_dose_log_v1',
+      voiceOn:   'sita_voice_aloud_v1',
+      pomoStats: 'sita_pomo_stats_v1'
     };
 
     const REPEAT_LABELS = {
@@ -683,13 +724,17 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
 
+    function toISODate(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
     function addIntervalISO(isoDate, repeat) {
       const parts = (isoDate || todayISO()).split('-').map(Number);
       const d = new Date(parts[0], parts[1] - 1, parts[2]);
       if (repeat === 'daily')   d.setDate(d.getDate() + 1);
       if (repeat === 'weekly')  d.setDate(d.getDate() + 7);
       if (repeat === 'monthly') d.setMonth(d.getMonth() + 1);
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      return toISODate(d);
     }
 
     function matchesRecurrence(startISO, targetISO, repeat) {
@@ -712,6 +757,92 @@
       return false;
     }
 
+    /* =====================================================================
+       SITA LITE AI — ZERO-DEPENDENCY NATURAL LANGUAGE PARSER (< 15 KB)
+       Extracts date ("tomorrow", "next Friday", "in 3 days"), time ("at 2pm",
+       "8:30 am"), and repeat ("every day", "weekly", "monthly")
+       ===================================================================== */
+    function parseNaturalTask(rawText, defaultDate, defaultTime, defaultRepeat) {
+      let text = String(rawText || '').trim();
+      let date = defaultDate || todayISO();
+      let time = defaultTime || '';
+      let repeat = defaultRepeat || 'none';
+      let aiDetected = [];
+
+      // 1. Detect recurrence phrases
+      if (/\b(every\s*day|daily)\b/i.test(text)) {
+        repeat = 'daily';
+        text = text.replace(/\b(every\s*day|daily)\b/gi, '');
+        aiDetected.push('Every Day');
+      } else if (/\b(every\s*week|weekly)\b/i.test(text)) {
+        repeat = 'weekly';
+        text = text.replace(/\b(every\s*week|weekly)\b/gi, '');
+        aiDetected.push('Every Week');
+      } else if (/\b(every\s*month|monthly)\b/i.test(text)) {
+        repeat = 'monthly';
+        text = text.replace(/\b(every\s*month|monthly)\b/gi, '');
+        aiDetected.push('Every Month');
+      }
+
+      // 2. Detect relative dates ("today", "tomorrow", "in N days", "next Monday..Sunday")
+      const now = new Date();
+      if (/\btomorrow\b/i.test(text)) {
+        const d = new Date(now);
+        d.setDate(d.getDate() + 1);
+        date = toISODate(d);
+        text = text.replace(/\btomorrow\b/gi, '');
+        aiDetected.push('Tomorrow');
+      } else if (/\btoday\b/i.test(text)) {
+        date = todayISO();
+        text = text.replace(/\btoday\b/gi, '');
+        aiDetected.push('Today');
+      } else {
+        const inDaysMatch = text.match(/\bin\s+(\d+)\s+days?\b/i);
+        if (inDaysMatch) {
+          const d = new Date(now);
+          d.setDate(d.getDate() + parseInt(inDaysMatch[1], 10));
+          date = toISODate(d);
+          text = text.replace(inDaysMatch[0], '');
+          aiDetected.push(`In ${inDaysMatch[1]}d`);
+        } else {
+          const dayNames = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+          const dowMatch = text.match(/\b(?:next|this)?\s*(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i);
+          if (dowMatch) {
+            const targetDow = dayNames.indexOf(dowMatch[1].toLowerCase());
+            const d = new Date(now);
+            let diff = (targetDow - d.getDay() + 7) % 7;
+            if (diff === 0) diff = 7;
+            d.setDate(d.getDate() + diff);
+            date = toISODate(d);
+            text = text.replace(dowMatch[0], '');
+            aiDetected.push(dowMatch[1]);
+          }
+        }
+      }
+
+      // 3. Detect clock times ("at 2pm", "at 8:30 am", "14:00")
+      const timeMatch = text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i) || text.match(/\bat\s+(\d{1,2}):(\d{2})\b/i);
+      if (timeMatch) {
+        let hrs = parseInt(timeMatch[1], 10);
+        const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
+        const mer = (timeMatch[3] || '').toLowerCase();
+        if (mer === 'pm' && hrs < 12) hrs += 12;
+        if (mer === 'am' && hrs === 12) hrs = 0;
+        if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
+          time = String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0');
+          text = text.replace(timeMatch[0], '');
+          aiDetected.push(time);
+        }
+      }
+
+      // Clean leftover filler connectors
+      const cleanTitle = text.replace(/\s+(on|at|by)\s*$/i, '').replace(/\s{2,}/g, ' ').trim() || rawText.trim();
+      return { title: cleanTitle, date, time, repeat, aiDetected };
+    }
+
+    let savedPomo = JSON.parse(localStorage.getItem(KEYS.pomoStats) || '{"date":"","count":0}');
+    if (savedPomo.date !== todayISO()) savedPomo = { date: todayISO(), count: 0 };
+
     let state = {
       tasks:   JSON.parse(localStorage.getItem(KEYS.tasks)   || '[]'),
       alarms:  JSON.parse(localStorage.getItem(KEYS.alarms)  || '[]'),
@@ -721,6 +852,11 @@
       scale:   localStorage.getItem(KEYS.scale) || '1',
       fmt24:   localStorage.getItem(KEYS.fmt24) === 'true',
       voiceOn: localStorage.getItem(KEYS.voiceOn) !== 'false',
+      pomoStats: savedPomo,
+      pomoMode: 'focus',
+      pomoTotalSec: 25 * 60,
+      pomoRemainingSec: 25 * 60,
+      pomoRunning: false,
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: todayISO(),
@@ -728,10 +864,11 @@
     };
 
     function saveAll() {
-      localStorage.setItem(KEYS.tasks,   JSON.stringify(state.tasks));
-      localStorage.setItem(KEYS.alarms,  JSON.stringify(state.alarms));
-      localStorage.setItem(KEYS.notes,   JSON.stringify(state.notes));
-      localStorage.setItem(KEYS.doseLog, JSON.stringify(state.doseLog));
+      localStorage.setItem(KEYS.tasks,     JSON.stringify(state.tasks));
+      localStorage.setItem(KEYS.alarms,    JSON.stringify(state.alarms));
+      localStorage.setItem(KEYS.notes,     JSON.stringify(state.notes));
+      localStorage.setItem(KEYS.doseLog,   JSON.stringify(state.doseLog));
+      localStorage.setItem(KEYS.pomoStats, JSON.stringify(state.pomoStats));
     }
 
     let toastTimer = null;
@@ -740,7 +877,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4800);
     }
 
     /* =====================================================================
@@ -766,7 +903,7 @@
         rec.onresult = (event) => {
           const spoken = event.results[0][0].transcript.trim();
           input.value = input.value ? (input.value + ' ' + spoken) : spoken;
-          showToast(`🎤 Heard: "${spoken}"`);
+          showToast(`🎤 Heard: "${spoken}" — tap Add!`);
         };
         rec.onerror = () => showToast('⚠️ Could not hear clearly — try tapping Speak again.');
         rec.onend = () => {
@@ -834,7 +971,7 @@
       document.getElementById('view-' + name).classList.add('active');
       document.getElementById('nav-' + name).classList.add('active');
       if (name === 'calendar') renderCalendar();
-      if (name === 'clock') renderAlarms();
+      if (name === 'clock') { renderAlarms(); renderPomo(); }
       if (name === 'notes') renderNotes();
       if (name === 'today') { renderTasks(); renderDoseLog(); }
     }
@@ -843,7 +980,7 @@
     function closeHowToModal() { document.getElementById('howToModal').classList.remove('ringing'); }
 
     /* =====================================================================
-       TASKS + RECURRING MEDICINE STREAKS & DOSE HISTORY LOG
+       TASKS + SITA LITE AI PARSING + DOSE HISTORY LOG
        ===================================================================== */
     function quickFillMedicine(label, timeStr) {
       document.getElementById('taskInput').value = label;
@@ -851,42 +988,48 @@
       document.getElementById('taskDateInput').value = todayISO();
       document.getElementById('taskTimeInput').value = timeStr;
       addTask();
-      showToast(`✅ Added "${label}" every day at ${timeStr}!`);
     }
 
     function addTask() {
       const input = document.getElementById('taskInput');
-      const title = input.value.trim();
-      if (!title) return;
-      const dateVal   = document.getElementById('taskDateInput').value || todayISO();
-      const timeVal   = document.getElementById('taskTimeInput').value;
-      const repeatVal = document.getElementById('taskRepeatInput').value || 'none';
+      const raw = input.value.trim();
+      if (!raw) return;
 
-      const id = 't_' + Date.now();
+      const userDate   = document.getElementById('taskDateInput').value || todayISO();
+      const userTime   = document.getElementById('taskTimeInput').value;
+      const userRepeat = document.getElementById('taskRepeatInput').value || 'none';
+
+      const parsed = parseNaturalTask(raw, userDate, userTime, userRepeat);
+
       state.tasks.unshift({
-        id,
-        title,
-        dueDate: dateVal,
-        time: timeVal || '',
-        repeat: repeatVal,
+        id: 't_' + Date.now(),
+        title: parsed.title,
+        dueDate: parsed.date,
+        time: parsed.time,
+        repeat: parsed.repeat,
         streak: 0,
         completed: false,
-        category: repeatVal !== 'none' ? 'Routine' : 'General'
+        category: parsed.repeat !== 'none' ? 'Routine' : 'General'
       });
 
-      if (timeVal) {
+      if (parsed.time) {
         state.alarms.push({
           id: 'a_' + Date.now(),
-          label: title,
-          date: dateVal,
-          time: timeVal,
-          repeat: repeatVal,
+          label: parsed.title,
+          date: parsed.date,
+          time: parsed.time,
+          repeat: parsed.repeat,
           enabled: true,
           firedKey: ''
         });
       }
 
+      if (parsed.aiDetected.length) {
+        showToast(`🧠 SiTa Lite AI set: ${parsed.aiDetected.join(' • ')}`);
+      }
+
       input.value = '';
+      document.getElementById('taskDateInput').value = todayISO();
       document.getElementById('taskTimeInput').value = '';
       document.getElementById('taskRepeatInput').value = 'none';
       saveAll();
@@ -957,20 +1100,36 @@
       const raw = box.value.trim();
       if (!raw) return;
       const firstLine = raw.split('\n').map(s => s.trim()).find(Boolean) || 'Follow up on email';
-      const cleanTitle = firstLine.replace(/^subject:\s*/i, '').slice(0, 90);
+      const cleanLine = firstLine.replace(/^subject:\s*/i, '').slice(0, 95);
+      const parsed = parseNaturalTask(cleanLine, todayISO(), '', 'none');
+
       state.tasks.unshift({
         id: 't_' + Date.now(),
-        title: '📧 ' + cleanTitle,
-        dueDate: todayISO(),
-        time: '',
-        repeat: 'none',
+        title: '📧 ' + parsed.title,
+        dueDate: parsed.date,
+        time: parsed.time,
+        repeat: parsed.repeat,
         streak: 0,
         completed: false,
         category: 'Email'
       });
+
+      if (parsed.time) {
+        state.alarms.push({
+          id: 'a_' + Date.now(),
+          label: '📧 ' + parsed.title,
+          date: parsed.date,
+          time: parsed.time,
+          repeat: parsed.repeat,
+          enabled: true,
+          firedKey: ''
+        });
+      }
+
       box.value = '';
       saveAll();
       renderTasks();
+      showToast('✨ Email converted into a smart task!');
     }
 
     function renderTasks() {
@@ -979,7 +1138,7 @@
       document.getElementById('todaySummary').textContent = `${openCount} task${openCount === 1 ? '' : 's'} active`;
 
       if (!state.tasks.length) {
-        list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">🎉 All clear! Add a task or tap a 💊 Medicine button above.</div>`;
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">🎉 All clear! Type "Dentist tomorrow at 2pm" or tap a 💊 Medicine button above.</div>`;
         return;
       }
 
@@ -1122,6 +1281,69 @@
     }
 
     /* =====================================================================
+       POMODORO FOCUS & BREAK TIMER (INSIDE CLOCK TAB)
+       ===================================================================== */
+    function setPomoMode(mode, minutes) {
+      state.pomoRunning = false;
+      state.pomoMode = mode;
+      state.pomoTotalSec = minutes * 60;
+      state.pomoRemainingSec = minutes * 60;
+
+      document.getElementById('pomoModeFocus').classList.toggle('btn-primary', mode === 'focus');
+      document.getElementById('pomoModeShort').classList.toggle('btn-primary', mode === 'short');
+      document.getElementById('pomoModeLong').classList.toggle('btn-primary', mode === 'long');
+
+      const names = { focus: 'Focus Session', short: 'Short Break', long: 'Long Break' };
+      document.getElementById('pomoModeLabel').textContent = names[mode] || 'Focus Session';
+      renderPomo();
+    }
+
+    function togglePomoTimer() {
+      state.pomoRunning = !state.pomoRunning;
+      renderPomo();
+    }
+
+    function resetPomoTimer() {
+      state.pomoRunning = false;
+      state.pomoRemainingSec = state.pomoTotalSec;
+      renderPomo();
+    }
+
+    function tickPomo() {
+      if (!state.pomoRunning) return;
+      if (state.pomoRemainingSec > 0) {
+        state.pomoRemainingSec--;
+        renderPomo();
+        return;
+      }
+
+      state.pomoRunning = false;
+      playChime();
+      if (state.pomoMode === 'focus') {
+        if (state.pomoStats.date !== todayISO()) state.pomoStats = { date: todayISO(), count: 0 };
+        state.pomoStats.count++;
+        saveAll();
+        showToast(`🍅 Focus session complete! Total today: ${state.pomoStats.count}`);
+        if (state.voiceOn) setTimeout(() => speakText('Focus session complete! Time for a short break.'), 750);
+        setPomoMode('short', 5);
+      } else {
+        showToast('☕ Break finished! Ready for your next focus session.');
+        if (state.voiceOn) setTimeout(() => speakText('Break finished! Ready to focus again.'), 750);
+        setPomoMode('focus', 25);
+      }
+    }
+
+    function renderPomo() {
+      const m = String(Math.floor(state.pomoRemainingSec / 60)).padStart(2, '0');
+      const s = String(state.pomoRemainingSec % 60).padStart(2, '0');
+      document.getElementById('pomoCountdown').textContent = `${m}:${s}`;
+      const pct = state.pomoTotalSec > 0 ? Math.max(0, Math.min(100, (state.pomoRemainingSec / state.pomoTotalSec) * 100)) : 0;
+      document.getElementById('pomoProgressBar').style.width = pct + '%';
+      document.getElementById('pomoStartPauseBtn').textContent = state.pomoRunning ? '⏸️ Pause' : '▶️ Start';
+      document.getElementById('pomoStatsBadge').textContent = `🍅 ${state.pomoStats.count} Session${state.pomoStats.count === 1 ? '' : 's'} Today`;
+    }
+
+    /* =====================================================================
        LIVE CLOCK & SPOKEN REMINDER ALARMS
        ===================================================================== */
     function formatClock(dateObj, includeSeconds) {
@@ -1231,7 +1453,7 @@
       const a = state.alarms.find(x => x.id === state.ringingAlarmId);
       if (a) {
         const future = new Date(Date.now() + 5 * 60000);
-        const snoozeDate = future.getFullYear() + '-' + String(future.getMonth()+1).padStart(2,'0') + '-' + String(future.getDate()).padStart(2,'0');
+        const snoozeDate = toISODate(future);
         const snoozeTime = String(future.getHours()).padStart(2,'0') + ':' + String(future.getMinutes()).padStart(2,'0');
         state.alarms.push({
           id: 'a_snooze_' + Date.now(),
@@ -1250,9 +1472,13 @@
 
     function tickClock() {
       const now = new Date();
-      document.getElementById('headerClockBtn').textContent = formatClock(now, false);
+      document.getElementById('headerClockBtn').textContent = state.pomoRunning
+        ? `🍅 ${document.getElementById('pomoCountdown').textContent}`
+        : formatClock(now, false);
       document.getElementById('bigClockTime').textContent   = formatClock(now, true);
       document.getElementById('bigClockDate').textContent   = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+      tickPomo();
 
       const curDate = todayISO();
       const curHHMM = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
@@ -1342,7 +1568,7 @@
        SAVE-ANYWHERE BACKUP & RESTORE
        ===================================================================== */
     async function exportBackup() {
-      const payload = JSON.stringify({ version: '1.3.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
+      const payload = JSON.stringify({ version: '1.4.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
       if (window.showSaveFilePicker) {
         try {
           const handle = await window.showSaveFilePicker({
@@ -1424,6 +1650,7 @@
     renderCalendar();
     renderAlarms();
     renderNotes();
+    renderPomo();
     tickClock();
     setInterval(tickClock, 1000);
   </script>

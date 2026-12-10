@@ -1,5 +1,5 @@
 /* SiTa v1.0.0 Service Worker — Offline Cache & Mobile PWA Support */
-const CACHE_NAME = 'sita-pwa-cache-v1.3.0';
+const CACHE_NAME = 'sita-pwa-cache-v1.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',

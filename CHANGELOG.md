@@ -6,6 +6,12 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.4.0] — 2026-12-10 (SiTa Lite AI Smart Parser & Pomodoro Focus Timer)
+
+### Added
+* **SiTa Lite AI Natural-Language Parser (`parseNaturalTask`):** Automatically extracts relative dates (*"today"*, *"tomorrow"*, *"next Friday"*, *"in 3 days"*), clock times (*"at 2pm"*, *"8:30 am"*), and recurrence (*"every day"*, *"weekly"*, *"monthly"*) from typed or spoken tasks.
+* **Pomodoro Focus & Break Timer (`sita_pomo_stats_v1`):** Added a high-contrast `25m Focus` / `5m Break` / `15m Long Break` countdown card inside **⏰ Clock** with live progress bar, top-pill countdown indicator, chime + voice alerts, and daily session counter.
+
 ## [v1.3.0] — 2026-12-10 (Voice Input, Spoken Reminder Alarms & Medicine Dose History Log)
 
 ### Added
