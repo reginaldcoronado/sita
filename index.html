@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SiTa v1.0.0 — Smart Integrated Task & Triage Assistant</title>
+  <meta name="description" content="SiTa v1.0.0: Offline-first mobile PWA task manager, Pomodoro focus timer, Universal Email Triage bridge, Save-Anywhere storage, and SiTa Lite AI." />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:title" content="SiTa v1.0.0 — Smart Integrated Task & Triage Assistant" />
+  <meta property="og:description" content="Zero-dependency mobile PWA task assistant with Pomodoro telemetry, Universal Email Triage, Save-Anywhere local files, and on-device Lite AI." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sita.pages.dev/" />
+
+  <!-- PWA & Mobile Home-Screen Meta Tags (Chrome/Android + iOS Safari) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SiTa" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f1115'/%3E%3Cpath d='M52 92l25 25 51-53' fill='none' stroke='%2310b981' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <script>
+    /* Dual-Mode Service Worker Registration: Static sw.js primary + Blob fallback */
+    (function registerSiTaPWA() {
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register('./sw.js', { scope: './' });
+        } catch (err) {
+          const inlineSwCode = `
+            const CACHE_NAME = 'sita-pwa-inline-v1.0.0';
+            self.addEventListener('install', e => {
+              e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+            });
+          `;
+          const blobUrl = URL.createObjectURL(new Blob([inlineSwCode], { type: 'application/javascript' }));
+          navigator.serviceWorker.register(blobUrl).catch(() => {});
+        }
+      });
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #161a22;
+      --panel-alt: #1d222d;
+      --border: #2a3140;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #3b82f6;
+      --purple: #8b5cf6;
+      --radius: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f4f6;
+      --panel: #ffffff;
+      --panel-alt: #f9fafb;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --info: #2563eb;
+      --purple: #7c3aed;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Header */
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid var(--accent);
+      display: grid; place-items: center; font-weight: 800; color: var(--accent); font-size: 1.05rem;
+    }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .version-pill {
+      font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid var(--accent);
+    }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease; text-decoration: none;
+    }
+    button:hover, .btn:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { color: var(--danger); }
+    button.danger:hover { border-color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+    button.ai-btn { border-color: var(--purple); color: #c4b5fd; background: rgba(139, 92, 246, 0.12); }
+    [data-theme="light"] button.ai-btn { color: var(--purple); }
+
+    input, select, textarea {
+      background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 11px; font-size: 0.88rem; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    /* Summary Stats Bar (v13 Core) */
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .stat-value { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .stat-value.accent { color: var(--accent); }
+
+    /* Save-Anywhere & Storage Bar */
+    .storage-bar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .storage-status { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    /* Task Entry Form */
+    .task-form { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; }
+    @media (max-width: 680px) { .task-form { grid-template-columns: 1fr 1fr; } .task-form input[type="text"] { grid-column: 1 / -1; } }
+    .task-form-row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Filter & Search Bar */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .toolbar input { flex: 1; min-width: 170px; }
+
+    /* Task Items */
+    .task-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+    .task-item {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 9px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .task-item.dragging { opacity: 0.5; border-style: dashed; }
+    .task-item.completed .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .task-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; }
+    .drag-handle { cursor: grab; color: var(--muted); user-select: none; padding-top: 2px; }
+    .task-check { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); cursor: pointer; }
+    .task-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .task-text { font-weight: 600; font-size: 0.94rem; word-break: break-word; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 6px;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.prio-High { border-color: var(--danger); color: var(--danger); }
+    .badge.prio-Normal { border-color: var(--info); color: var(--info); }
+    .badge.prio-Low { border-color: var(--muted); }
+    .badge.overdue { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+    .badge.pomo { border-color: var(--warn); color: var(--warn); }
+
+    .task-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .task-actions button { padding: 4px 8px; font-size: 0.76rem; }
+
+    /* Subtasks & Notes Drawer */
+    .task-details {
+      border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 2px;
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .task-details.open { display: flex; }
+    .subtask-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; padding: 3px 0; }
+    .subtask-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .subtask-row input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+    /* Pomodoro Panel */
+    .pomo-display {
+      text-align: center; padding: 14px; background: var(--panel-alt);
+      border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .pomo-mode-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .pomo-mode-tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pomo-time { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
+    .pomo-active-task { font-size: 0.8rem; color: var(--accent); margin: 4px 0 10px; min-height: 1.2em; }
+    .pomo-controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .goal-bar-wrap { margin-top: 12px; text-align: left; }
+    .goal-bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+
+    /* Universal Email Triage & Lite AI Panel */
+    .drop-zone {
+      border: 1.5px dashed var(--border); border-radius: 9px; padding: 12px;
+      text-align: center; font-size: 0.82rem; color: var(--muted);
+      background: var(--panel-alt); cursor: pointer; transition: border-color 0.15s;
+    }
+    .drop-zone.dragover, .drop-zone:hover { border-color: var(--accent); color: var(--text); }
+    .email-queue { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .email-card {
+      background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.83rem;
+    }
+    .email-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .triage-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .triage-Action { background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid var(--danger); }
+    .triage-Follow-Up { background: rgba(245, 158, 11, 0.16); color: var(--warn); border: 1px solid var(--warn); }
+    .triage-Reference { background: rgba(59, 130, 246, 0.16); color: var(--info); border: 1px solid var(--info); }
+    .triage-Low { background: rgba(156, 163, 175, 0.16); color: var(--muted); border: 1px solid var(--border); }
+    .ai-summary-list { padding-left: 16px; color: var(--muted); font-size: 0.79rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      max-width: 480px; width: 100%; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--panel);
+      border: 1px solid var(--accent); color: var(--text); padding: 10px 14px;
+      border-radius: 8px; font-size: 0.84rem; box-shadow: var(--shadow);
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.2s; z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      header .header-actions, .storage-bar, .task-form, .task-form-row2, .toolbar, .right-col, .task-actions, .drag-handle { display: none !important; }
+      .main-grid { grid-template-columns: 1fr; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card, .stat-card, .task-item { border: 1px solid #ccc; box-shadow: none; background: #fff; color: #000; }
+      .task-details { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="logo-badge">ST</div>
+        <div>
+          <h1>
+            <span id="workspaceTitleDisplay">SiTa Workspace</span>
+            <span class="version-pill">v1.0.0</span>
+          </h1>
+          <p id="workspaceSubtitleDisplay">Smart Integrated Task, Email Triage & Local AI Assistant</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installPwaBtn" style="display:none;" class="primary" title="Install SiTa to Home Screen / Desktop">📲 Install App</button>
+        <a id="myHubLink" href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener" class="btn" style="display:none;">My Hub ↗</a>
+        <button id="openProfileBtn" title="Workspace Credentials & Legacy Migration">👤 Workspace</button>
+        <button id="themeToggleBtn" title="Toggle Light/Dark Theme (Alt+T)">🌓 Theme</button>
+        <button onclick="window.print()" title="Print Task Brief">🖨️ Print</button>
+      </div>
+    </header>
+
+    <!-- Live Summary Stats Bar (v13 Core) -->
+    <section class="stats-bar" aria-label="Productivity Summary">
+      <div class="stat-card">
+        <span class="stat-label">Active Tasks</span>
+        <span class="stat-value" id="statActive">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value accent" id="statCompleted">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completion Rate</span>
+        <span class="stat-value" id="statPercent">0%</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Pomodoro Sessions</span>
+        <span class="stat-value" id="statPomos">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Total Focus Time</span>
+        <span class="stat-value accent" id="statFocusTime">0m</span>
+      </div>
+    </section>
+
+    <!-- Save-Anywhere Local Storage Bar -->
+    <section class="storage-bar" aria-label="Save-Anywhere Storage Controls">
+      <div class="storage-status">
+        <span class="dot"></span>
+        <span id="saveLocationLabel">Storage: Browser Local + Save-Anywhere Ready (sita_tasks_v1)</span>
+      </div>
+      <div class="header-actions">
+        <button id="saveAnywhereBtn" class="primary" title="Pick any PC folder, USB drive, or synced cloud folder">💾 Save Workspace As...</button>
+        <button id="quickSaveBtn" style="display:none;" title="Overwrite linked local file">⚡ Quick Save</button>
+        <button id="loadFileBtn" title="Import sita-workspace.json or legacy backup">📂 Load File...</button>
+        <button id="exportCsvBtn" title="Export tasks and Pomodoro counts to CSV">📊 CSV</button>
+        <input type="file" id="hiddenJsonInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <div class="main-grid">
+      <!-- Left Column: Task Engine + Lite AI Smart Add -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">✅ Task Queue & Lite AI Parser</div>
+          <span style="font-size:0.75rem; color:var(--muted);">Shortcuts: <b>Alt+N</b> New • <b>Alt+P</b> Timer</span>
+        </div>
+
+        <!-- Add Task Form -->
+        <form id="taskForm" class="task-form">
+          <input type="text" id="taskInput" placeholder="Add a task or paste natural text (e.g. 'Fix DNS tomorrow urgent')..." required />
+          <select id="categorySelect" aria-label="Category">
+            <option value="Work / IT">Work / IT</option>
+            <option value="Portfolio / Video">Portfolio / Video</option>
+            <option value="Personal">Personal</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+          <select id="prioritySelect" aria-label="Priority">
+            <option value="Normal">Normal</option>
+            <option value="High">High</option>
+            <option value="Low">Low</option>
+          </select>
+          <button type="submit" class="primary">+ Add</button>
+        </form>
+
+        <div class="task-form-row2">
+          <input type="date" id="dueDateInput" aria-label="Due Date" />
+          <select id="recurringSelect" aria-label="Recurrence">
+            <option value="none">One-Time</option>
+            <option value="daily">Daily Repeat</option>
+            <option value="weekly">Weekly Repeat</option>
+          </select>
+          <button type="button" id="aiSmartParseBtn" class="ai-btn" title="Run SiTa Lite AI to auto-detect date, priority, and subtasks">✨ Lite AI Auto-Tag</button>
+        </div>
+
+        <!-- Search, Filter & Sort Toolbar -->
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="Search tasks, notes, or tags..." />
+          <select id="filterCategory">
+            <option value="ALL">All Categories</option>
+            <option value="Work / IT">Work / IT</option>
+            <option value="Portfolio / Video">Portfolio / Video</option>
+            <option value="Personal">Personal</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+          <select id="sortSelect">
+            <option value="manual">Sort: Manual (Drag)</option>
+            <option value="priority">Sort: Priority</option>
+            <option value="dueDate">Sort: Due Date</option>
+          </select>
+        </div>
+
+        <!-- Task List -->
+        <ul id="taskList" class="task-list"></ul>
+      </section>
+
+      <!-- Right Column: Pomodoro Focus Timer + Universal Email Triage & Lite AI -->
+      <div class="right-col" style="display:flex; flex-direction:column; gap:16px;">
+        <!-- Pomodoro Focus Engine -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">🍅 Pomodoro Focus Engine</div>
+            <label style="font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="autoCycleToggle" /> Auto-Cycle
+            </label>
+          </div>
+
+          <div class="pomo-display">
+            <div class="pomo-mode-tabs">
+              <button type="button" class="pomo-tab active" data-mode="focus">Focus</button>
+              <button type="button" class="pomo-tab" data-mode="short">Short Break</button>
+              <button type="button" class="pomo-tab" data-mode="long">Long Break</button>
+            </div>
+            <div class="pomo-time" id="pomoClock">25:00</div>
+            <div class="pomo-active-task" id="pomoTargetLabel">Focus target: General Session</div>
+            <div class="pomo-controls">
+              <button type="button" id="pomoStartBtn" class="primary">▶ Start</button>
+              <button type="button" id="pomoPauseBtn">⏸ Pause</button>
+              <button type="button" id="pomoResetBtn">↺ Reset</button>
+            </div>
+
+            <div class="goal-bar-wrap">
+              <div class="goal-bar-label">
+                <span>Daily Focus Goal</span>
+                <span id="goalProgressText">0 / 8 sessions</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="goalProgressFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; font-size:0.76rem;">
+            <label>Focus (m)<input type="number" id="cfgFocus" min="1" max="120" value="25" style="width:100%; margin-top:3px;" /></label>
+            <label>Short (m)<input type="number" id="cfgShort" min="1" max="60" value="5" style="width:100%; margin-top:3px;" /></label>
+            <label>Long (m)<input type="number" id="cfgLong" min="1" max="60" value="15" style="width:100%; margin-top:3px;" /></label>
+            <label>Goal<input type="number" id="cfgGoal" min="1" max="24" value="8" style="width:100%; margin-top:3px;" /></label>
+          </div>
+        </section>
+
+        <!-- Universal Email Triage & Lite AI Bridge -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">📥 Universal Email Triage & Lite AI</div>
+            <span class="badge" id="emailCountBadge">0 queued</span>
+          </div>
+
+          <div id="emailDropZone" class="drop-zone">
+            <strong>Drop .eml / .msg / .mbox file</strong> or click to browse from any mail client
+            <input type="file" id="emailFileInput" accept=".eml,.msg,.mbox,.txt" multiple style="display:none;" />
+          </div>
+
+          <textarea id="rawEmailInput" rows="3" placeholder="Or paste raw email headers/body from Gmail, Outlook, Yahoo, Proton, or Apple Mail..."></textarea>
+          <div style="display:flex; gap:8px; justify-content:space-between;">
+            <button type="button" id="triageEmailBtn" class="ai-btn" style="flex:1;">✨ AI Sort & Summarize Email</button>
+            <button type="button" id="clearEmailsBtn" class="danger">Clear</button>
+          </div>
+
+          <div id="emailQueue" class="email-queue"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace Credentials & Legacy Migration Modal -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">👤 Workspace Profile & Migration</div>
+        <button type="button" id="closeProfileBtn">✕</button>
+      </div>
+      <label style="font-size:0.84rem;">Workspace Title
+        <input type="text" id="profTitle" placeholder="SiTa Workspace" style="width:100%; margin-top:4px;" />
+      </label>
+      <label style="font-size:0.84rem;">Display Name
+        <input type="text" id="profUser" placeholder="Workspace Owner" style="width:100%; margin-top:4px;" />
+      </label>
+      <label style="font-size:0.84rem;">Optional Hub Link (My Hub ↗)
+        <input type="url" id="profHubUrl" placeholder="https://reginaldcoronado.github.io/" style="width:100%; margin-top:4px;" />
+      </label>
+      <div style="background:var(--panel-alt); border:1px solid var(--border); padding:10px; border-radius:8px; font-size:0.8rem;">
+        <strong>Simple To-Do Assistant v13 Migration:</strong> Import existing tasks and stats stored under legacy <code>reginald_todo_*</code> keys on this browser.
+        <div style="margin-top:8px;">
+          <button type="button" id="migrateLegacyBtn">🔄 Import Legacy v13 Storage</button>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="saveProfileBtn" class="primary">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       SiTa v1.0.0 — Core Engine (v13 Baseline + Email Triage + Save-Anywhere + Lite AI)
+       ===================================================================== */
+    const KEYS = {
+      TASKS: 'sita_tasks_v1',
+      THEME: 'sita_theme_v1',
+      STATS: 'sita_pomo_stats_v1',
+      CFG: 'sita_pomo_config_v1',
+      NOTIF: 'sita_notif_pref_v1',
+      CYCLE: 'sita_auto_cycle_v1',
+      SORT: 'sita_sort_pref_v1',
+      PROFILE: 'sita_profile_v1',
+      EMAILS: 'sita_emails_v1',
+      AI: 'sita_ai_config_v1'
+    };
+
+    let tasks = JSON.parse(localStorage.getItem(KEYS.TASKS) || '[]');
+    let emails = JSON.parse(localStorage.getItem(KEYS.EMAILS) || '[]');
+    let stats = JSON.parse(localStorage.getItem(KEYS.STATS) || '{"sessions":0,"focusMinutes":0,"todaySessions":0,"todayDate":""}');
+    let pomoCfg = JSON.parse(localStorage.getItem(KEYS.CFG) || '{"focus":25,"short":5,"long":15,"goal":8}');
+    let profile = JSON.parse(localStorage.getItem(KEYS.PROFILE) || '{"title":"SiTa Workspace","user":"","hubUrl":""}');
+    let sortPref = localStorage.getItem(KEYS.SORT) || 'manual';
+    let autoCycle = localStorage.getItem(KEYS.CYCLE) === 'true';
+
+    let activePomoTaskId = null;
+    let pomoMode = 'focus';
+    let remainingSeconds = pomoCfg.focus * 60;
+    let timerInterval = null;
+    let fileHandle = null;
+    let deferredInstallPrompt = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    /* v13 Telemetry Helper: Xh Ym or Xm */
+    function formatDurationHoursMinutes(totalMinutes) {
+      const mins = Math.max(0, Math.round(totalMinutes || 0));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function persistAll() {
+      localStorage.setItem(KEYS.TASKS, JSON.stringify(tasks));
+      localStorage.setItem(KEYS.EMAILS, JSON.stringify(emails));
+      localStorage.setItem(KEYS.STATS, JSON.stringify(stats));
+      localStorage.setItem(KEYS.CFG, JSON.stringify(pomoCfg));
+      localStorage.setItem(KEYS.PROFILE, JSON.stringify(profile));
+      localStorage.setItem(KEYS.SORT, sortPref);
+      localStorage.setItem(KEYS.CYCLE, String(autoCycle));
+      updateStatsBar();
+    }
+
+    /* =====================================================================
+       SiTa Lite AI — Tier 1 Instant Zero-Latency Heuristic NLP Engine (<15 KB)
+       ===================================================================== */
+    const SiTaLiteAI = {
+      parseTaskText(rawText) {
+        const lower = rawText.toLowerCase();
+        let priority = 'Normal';
+        let category = $('categorySelect').value;
+        let dueDate = $('dueDateInput').value;
+
+        if (/\b(urgent|asap|critical|p1|immediately|emergency|hotfix)\b/.test(lower)) {
+          priority = 'High';
+          category = 'Urgent';
+        } else if (/\b(high priority|important|deadline|must)\b/.test(lower)) {
+          priority = 'High';
+        } else if (/\b(low priority|someday|later|optional|minor)\b/.test(lower)) {
+          priority = 'Low';
+        }
+
+        if (/\b(server|dns|vpn|ticket|deploy|github|cloudflare|code|script|it|backup|network)\b/.test(lower) && category !== 'Urgent') {
+          category = 'Work / IT';
+        } else if (/\b(video|youtube|cut|edit|reel|thumbnail|script|podcast|utoys)\b/.test(lower) && category !== 'Urgent') {
+          category = 'Portfolio / Video';
+        }
+
+        const now = new Date();
+        if (!dueDate) {
+          if (/\btoday\b/.test(lower)) {
+            dueDate = now.toISOString().split('T')[0];
+          } else if (/\btomorrow\b/.test(lower)) {
+            now.setDate(now.getDate() + 1);
+            dueDate = now.toISOString().split('T')[0];
+          } else if (/\bnext week\b/.test(lower)) {
+            now.setDate(now.getDate() + 7);
+            dueDate = now.toISOString().split('T')[0];
+          }
+        }
+
+        return { priority, category, dueDate };
+      },
+
+      suggestSubtasks(text) {
+        const lower = text.toLowerCase();
+        if (/\b(deploy|release|github|cloudflare)\b/.test(lower)) {
+          return ['Verify build & environment variables', 'Commit and push changes to main', 'Smoke-test live URL and mobile view'];
+        }
+        if (/\b(email|reply|follow up|client|ticket)\b/.test(lower)) {
+          return ['Review thread context and attachments', 'Draft clear response with timeline', 'Send reply and log confirmation'];
+        }
+        return ['Define acceptance criteria', 'Execute core action block (1 Pomodoro)', 'Review output and mark complete'];
+      },
+
+      triageEmail(raw) {
+        const lines = raw.split(/\r?\n/);
+        let sender = 'Unknown Sender';
+        let subject = 'Untitled Message';
+        let dateStr = new Date().toLocaleDateString();
+        const bodyLines = [];
+
+        for (const line of lines) {
+          if (/^from:\s*/i.test(line)) sender = line.replace(/^from:\s*/i, '').trim();
+          else if (/^subject:\s*/i.test(line)) subject = line.replace(/^subject:\s*/i, '').trim();
+          else if (/^date:\s*/i.test(line)) dateStr = line.replace(/^date:\s*/i, '').trim();
+          else if (!/^(to|cc|bcc|reply-to|message-id|mime-version|content-type):/i.test(line)) {
+            if (line.trim()) bodyLines.push(line.trim());
+          }
+        }
+
+        if (subject === 'Untitled Message' && bodyLines.length > 0) {
+          subject = bodyLines[0].slice(0, 72);
+        }
+
+        const fullText = `${subject} ${bodyLines.join(' ')}`.toLowerCase();
+        let bucket = 'Reference';
+        let priority = 'Normal';
+        let category = 'Work / IT';
+
+        if (/\b(urgent|asap|action required|due|deadline|invoice|overdue|approval|outage|p1)\b/.test(fullText)) {
+          bucket = 'Action';
+          priority = 'High';
+          category = 'Urgent';
+        } else if (/\b(follow up|please review|can you|could you|schedule|meeting|question|confirm)\b/.test(fullText)) {
+          bucket = 'Follow-Up';
+          priority = 'Normal';
+        } else if (/\b(unsubscribe|newsletter|promo|sale|digest|no-reply)\b/.test(fullText)) {
+          bucket = 'Low';
+          priority = 'Low';
+          category = 'Personal';
+        }
+
+        const summaryBullets = bodyLines.slice(0, 3).map(s => s.length > 110 ? s.slice(0, 107) + '...' : s);
+        if (summaryBullets.length === 0) summaryBullets.push('No body text detected.');
+
+        const parsedMeta = this.parseTaskText(`${subject} ${bodyLines.join(' ')}`);
+        return {
+          id: 'em_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          sender,
+          subject,
+          dateStr,
+          bucket,
+          priority,
+          category: parsedMeta.category || category,
+          dueDate: parsedMeta.dueDate || '',
+          summaryBullets,
+          rawSnippet: bodyLines.join(' ').slice(0, 400)
+        };
+      }
+    };
+
+    /* =====================================================================
+       Summary Stats & Workspace Profile
+       ===================================================================== */
+    function updateStatsBar() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const active = total - completed;
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+
+      if (stats.todayDate !== todayISO()) {
+        stats.todayDate = todayISO();
+        stats.todaySessions = 0;
+      }
+
+      $('statActive').textContent = active;
+      $('statCompleted').textContent = completed;
+      $('statPercent').textContent = pct + '%';
+      $('statPomos').textContent = stats.sessions;
+      $('statFocusTime').textContent = formatDurationHoursMinutes(stats.focusMinutes);
+
+      $('goalProgressText').textContent = `${stats.todaySessions} / ${pomoCfg.goal} sessions`;
+      const goalPct = Math.min(100, Math.round((stats.todaySessions / Math.max(1, pomoCfg.goal)) * 100));
+      $('goalProgressFill').style.width = goalPct + '%';
+    }
+
+    function applyProfile() {
+      $('workspaceTitleDisplay').textContent = profile.title || 'SiTa Workspace';
+      $('workspaceSubtitleDisplay').textContent = profile.user
+        ? `Owner: ${profile.user} • Smart Integrated Task & Email Triage Assistant`
+        : 'Smart Integrated Task, Email Triage & Local AI Assistant';
+      const hub = $('myHubLink');
+      if (profile.hubUrl && profile.hubUrl.trim()) {
+        hub.href = profile.hubUrl.trim();
+        hub.style.display = 'inline-flex';
+      } else {
+        hub.style.display = 'none';
+      }
+    }
+
+    /* =====================================================================
+       Task Rendering & Operations
+       ===================================================================== */
+    function getSortedFilteredTasks() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      const cat = $('filterCategory').value;
+      const prioRank = { High: 1, Normal: 2, Low: 3 };
+
+      let list = tasks.filter(t => {
+        if (cat !== 'ALL' && t.category !== cat) return false;
+        if (!q) return true;
+        const subText = (t.subtasks || []).map(s => s.text).join(' ').toLowerCase();
+        return t.text.toLowerCase().includes(q) || (t.notes || '').toLowerCase().includes(q) || subText.includes(q);
+      });
+
+      if (sortPref === 'priority') {
+        list = [...list].sort((a, b) => (prioRank[a.priority] || 9) - (prioRank[b.priority] || 9));
+      } else if (sortPref === 'dueDate') {
+        list = [...list].sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
+      }
+      return list;
+    }
+
+    function renderTasks() {
+      const ul = $('taskList');
+      ul.innerHTML = '';
+      const visible = getSortedFilteredTasks();
+      const today = todayISO();
+
+      if (visible.length === 0) {
+        ul.innerHTML = `<li style="text-align:center; color:var(--muted); padding:20px; font-size:0.86rem;">No tasks match your current filter. Add a task above or triage an email on the right!</li>`;
+        updateStatsBar();
+        return;
+      }
+
+      visible.forEach((task) => {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+        li.draggable = sortPref === 'manual';
+        li.dataset.id = task.id;
+
+        const isOverdue = !task.completed && task.dueDate && task.dueDate < today;
+        const subDone = (task.subtasks || []).filter(s => s.done).length;
+        const subTotal = (task.subtasks || []).length;
+
+        li.innerHTML = `
+          <div class="task-top">
+            <div class="task-left">
+              <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+              <input type="checkbox" class="task-check" ${task.completed ? 'checked' : ''} aria-label="Complete task" />
+              <div class="task-body">
+                <div class="task-text">${escapeHTML(task.text)}</div>
+                <div class="badges">
+                  <span class="badge">${escapeHTML(task.category)}</span>
+                  <span class="badge prio-${task.priority}">${task.priority}</span>
+                  ${task.dueDate ? `<span class="badge ${isOverdue ? 'overdue' : ''}">${isOverdue ? '⚠ Overdue: ' : '📅 '}${task.dueDate}</span>` : ''}
+                  ${task.recurring && task.recurring !== 'none' ? `<span class="badge">🔁 ${task.recurring}</span>` : ''}
+                  <span class="badge pomo">🍅 ${task.pomos || 0}</span>
+                  ${subTotal > 0 ? `<span class="badge">☑ ${subDone}/${subTotal}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="task-actions">
+              <button type="button" class="focus-task-btn" title="Focus Pomodoro on this task">🍅 Focus</button>
+              <button type="button" class="ai-split-btn ai-btn" title="Lite AI Subtask Breakdown">✨ Steps</button>
+              <button type="button" class="details-btn" title="Subtasks & Notes">📝</button>
+              <button type="button" class="edit-btn" title="Edit Task">✏️</button>
+              <button type="button" class="del-btn danger" title="Delete Task">🗑️</button>
+            </div>
+          </div>
+          <div class="task-details ${task._open ? 'open' : ''}">
+            <div style="display:flex; gap:6px;">
+              <input type="text" class="subtask-input" placeholder="Add subtask step..." style="flex:1; padding:5px 8px; font-size:0.82rem;" />
+              <button type="button" class="add-subtask-btn">+ Step</button>
+            </div>
+            <div class="subtask-list">
+              ${(task.subtasks || []).map((st, idx) => `
+                <div class="subtask-row">
+                  <label><input type="checkbox" data-sub-idx="${idx}" ${st.done ? 'checked' : ''} /><span>${escapeHTML(st.text)}</span></label>
+                  <button type="button" data-del-sub="${idx}" style="padding:2px 6px; font-size:0.72rem;">✕</button>
+                </div>
+              `).join('')}
+            </div>
+            <textarea class="notes-area" rows="2" placeholder="Task notes, links, or commands..." style="font-size:0.82rem;">${escapeHTML(task.notes || '')}</textarea>
+          </div>
+        `;
+
+        // Checkbox & Recurrence
+        li.querySelector('.task-check').addEventListener('change', (e) => {
+          task.completed = e.target.checked;
+          if (task.completed && task.recurring && task.recurring !== 'none') {
+            const nextDate = new Date(task.dueDate || todayISO());
+            nextDate.setDate(nextDate.getDate() + (task.recurring === 'weekly' ? 7 : 1));
+            tasks.unshift({
+              ...task,
+              id: 't_' + Date.now(),
+              completed: false,
+              dueDate: nextDate.toISOString().split('T')[0],
+              subtasks: (task.subtasks || []).map(s => ({ ...s, done: false }))
+            });
+            showToast(`🔁 Scheduled next ${task.recurring} occurrence!`);
+          }
+          persistAll();
+          renderTasks();
+        });
+
+        // Focus Button
+        li.querySelector('.focus-task-btn').addEventListener('click', () => {
+          activePomoTaskId = task.id;
+          $('pomoTargetLabel').textContent = `Focus target: ${task.text}`;
+          switchPomoMode('focus');
+          startPomo();
+        });
+
+        // Lite AI Subtask Generator
+        li.querySelector('.ai-split-btn').addEventListener('click', () => {
+          const steps = SiTaLiteAI.suggestSubtasks(task.text);
+          task.subtasks = [...(task.subtasks || []), ...steps.map(s => ({ text: s, done: false }))];
+          task._open = true;
+          persistAll();
+          renderTasks();
+          showToast('✨ SiTa Lite AI generated 3 action steps!');
+        });
+
+        // Details Toggle
+        li.querySelector('.details-btn').addEventListener('click', () => {
+          task._open = !task._open;
+          li.querySelector('.task-details').classList.toggle('open', task._open);
+        });
+
+        // Add Subtask
+        li.querySelector('.add-subtask-btn').addEventListener('click', () => {
+          const inp = li.querySelector('.subtask-input');
+          if (!inp.value.trim()) return;
+          task.subtasks = [...(task.subtasks || []), { text: inp.value.trim(), done: false }];
+          task._open = true;
+          persistAll();
+          renderTasks();
+        });
+
+        // Toggle / Delete Subtask
+        li.querySelectorAll('[data-sub-idx]').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            task.subtasks[Number(cb.dataset.subIdx)].done = e.target.checked;
+            persistAll();
+            renderTasks();
+          });
+        });
+        li.querySelectorAll('[data-del-sub]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            task.subtasks.splice(Number(btn.dataset.delSub), 1);
+            persistAll();
+            renderTasks();
+          });
+        });
+
+        // Notes Auto-Save
+        li.querySelector('.notes-area').addEventListener('input', (e) => {
+          task.notes = e.target.value;
+          persistAll();
+        });
+
+        // Inline Edit
+        li.querySelector('.edit-btn').addEventListener('click', () => {
+          const updated = prompt('Edit task title:', task.text);
+          if (updated !== null && updated.trim()) {
+            task.text = updated.trim();
+            persistAll();
+            renderTasks();
+          }
+        });
+
+        // Delete Task
+        li.querySelector('.del-btn').addEventListener('click', () => {
+          tasks = tasks.filter(t => t.id !== task.id);
+          if (activePomoTaskId === task.id) {
+            activePomoTaskId = null;
+            $('pomoTargetLabel').textContent = 'Focus target: General Session';
+          }
+          persistAll();
+          renderTasks();
+        });
+
+        // Drag & Drop Reorder
+        li.addEventListener('dragstart', () => li.classList.add('dragging'));
+        li.addEventListener('dragend', () => {
+          li.classList.remove('dragging');
+          const orderedIds = [...ul.querySelectorAll('.task-item')].map(el => el.dataset.id);
+          tasks.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
+          persistAll();
+        });
+
+        ul.appendChild(li);
+      });
+
+      ul.ondragover = (e) => {
+        if (sortPref !== 'manual') return;
+        e.preventDefault();
+        const dragging = ul.querySelector('.dragging');
+        if (!dragging) return;
+        const siblings = [...ul.querySelectorAll('.task-item:not(.dragging)')];
+        const nextSibling = siblings.find(sib => e.clientY <= sib.getBoundingClientRect().top + sib.offsetHeight / 2);
+        ul.insertBefore(dragging, nextSibling || null);
+      };
+
+      updateStatsBar();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =====================================================================
+       Pomodoro Timer & Web Audio Chime
+       ===================================================================== */
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    function updateClockUI() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      $('pomoClock').textContent = `${m}:${s}`;
+      document.title = timerInterval ? `(${m}:${s}) SiTa v1.0.0` : 'SiTa v1.0.0 — Smart Integrated Task & Triage Assistant';
+    }
+
+    function switchPomoMode(mode) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      pomoMode = mode;
+      document.querySelectorAll('.pomo-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      remainingSeconds = (pomoCfg[mode] || 25) * 60;
+      updateClockUI();
+    }
+
+    function startPomo() {
+      if (timerInterval) return;
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateClockUI();
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          playChime();
+          if (pomoMode === 'focus') {
+            stats.sessions += 1;
+            stats.todaySessions += 1;
+            stats.focusMinutes += Number(pomoCfg.focus || 25);
+            if (activePomoTaskId) {
+              const target = tasks.find(t => t.id === activePomoTaskId);
+              if (target) target.pomos = (target.pomos || 0) + 1;
+            }
+            persistAll();
+            renderTasks();
+            showToast('🍅 Focus session complete! Time for a break.');
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification('SiTa Pomodoro Complete', { body: 'Great focus block! Take a short break.' });
+            }
+            if (autoCycle) {
+              switchPomoMode('short');
+              startPomo();
+            } else {
+              switchPomoMode('short');
+            }
+          } else {
+            showToast('⚡ Break finished! Ready for next focus session.');
+            if (autoCycle) {
+              switchPomoMode('focus');
+              startPomo();
+            } else {
+              switchPomoMode('focus');
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    /* =====================================================================
+       Universal Email Triage Rendering
+       ===================================================================== */
+    function renderEmailQueue() {
+      const box = $('emailQueue');
+      $('emailCountBadge').textContent = `${emails.length} queued`;
+      box.innerHTML = '';
+
+      emails.forEach(em => {
+        const div = document.createElement('div');
+        div.className = 'email-card';
+        div.innerHTML = `
+          <div class="email-card-top">
+            <div>
+              <strong>${escapeHTML(em.subject)}</strong>
+              <div style="font-size:0.75rem; color:var(--muted);">From: ${escapeHTML(em.sender)}</div>
+            </div>
+            <span class="triage-pill triage-${em.bucket}">${em.bucket}</span>
+          </div>
+          <ul class="ai-summary-list">
+            ${em.summaryBullets.map(b => `<li>${escapeHTML(b)}</li>`).join('')}
+          </ul>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
+            <button type="button" class="primary convert-task-btn" style="padding:4px 8px; font-size:0.75rem;">➕ Convert to Task</button>
+            <a class="btn" href="mailto:?subject=${encodeURIComponent('Re: ' + em.subject)}&body=${encodeURIComponent('\n\n--- Summary ---\n' + em.summaryBullets.join('\n'))}" style="padding:4px 8px; font-size:0.75rem;">↩ Quick Reply</a>
+            <button type="button" class="del-email-btn danger" style="padding:4px 8px; font-size:0.75rem;">✕</button>
+          </div>
+        `;
+
+        div.querySelector('.convert-task-btn').addEventListener('click', () => {
+          tasks.unshift({
+            id: 't_' + Date.now(),
+            text: `[Email] ${em.subject}`,
+            category: em.category || 'Work / IT',
+            priority: em.priority || 'Normal',
+            dueDate: em.dueDate || '',
+            recurring: 'none',
+            completed: false,
+            pomos: 0,
+            subtasks: em.summaryBullets.map(b => ({ text: b, done: false })),
+            notes: `From: ${em.sender}\nDate: ${em.dateStr}\n\n${em.rawSnippet}`
+          });
+          emails = emails.filter(x => x.id !== em.id);
+          persistAll();
+          renderTasks();
+          renderEmailQueue();
+          showToast('✅ Email converted into actionable SiTa task!');
+        });
+
+        div.querySelector('.del-email-btn').addEventListener('click', () => {
+          emails = emails.filter(x => x.id !== em.id);
+          persistAll();
+          renderEmailQueue();
+        });
+
+        box.appendChild(div);
+      });
+    }
+
+    /* =====================================================================
+       Save-Anywhere File System Engine + CSV Export
+       ===================================================================== */
+    function buildWorkspacePayload() {
+      return JSON.stringify({
+        app: 'SiTa',
+        version: '1.0.0',
+        exportedAt: new Date().toISOString(),
+        profile,
+        stats,
+        pomoCfg,
+        tasks,
+        emails
+      }, null, 2);
+    }
+
+    async function saveAnywhere() {
+      const jsonStr = buildWorkspacePayload();
+      if ('showSaveFilePicker' in window) {
+        try {
+          fileHandle = await window.showSaveFilePicker({
+            suggestedName: 'sita-workspace.json',
+            types: [{ description: 'SiTa Workspace JSON', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await fileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          $('saveLocationLabel').textContent = `Linked File: ${fileHandle.name} (Direct Folder Save Active)`;
+          $('quickSaveBtn').style.display = 'inline-flex';
+          showToast(`💾 Saved directly to ${fileHandle.name}!`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      // Mobile / Cross-Browser Fallback
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sita-workspace-${todayISO()}.json`;
+      a.click();
+      showToast('💾 Downloaded sita-workspace.json backup!');
+    }
+
+    async function quickSaveLinkedFile() {
+      if (!fileHandle) return saveAnywhere();
+      try {
+        const writable = await fileHandle.createWritable();
+        await writable.write(buildWorkspacePayload());
+        await writable.close();
+        showToast(`⚡ Quick-saved updates to ${fileHandle.name}!`);
+      } catch (e) {
+        saveAnywhere();
+      }
+    }
+
+    /* =====================================================================
+       Event Wiring & Initialization
+       ===================================================================== */
+    $('taskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('taskInput').value.trim();
+      if (!text) return;
+      tasks.unshift({
+        id: 't_' + Date.now(),
+        text,
+        category: $('categorySelect').value,
+        priority: $('prioritySelect').value,
+        dueDate: $('dueDateInput').value,
+        recurring: $('recurringSelect').value,
+        completed: false,
+        pomos: 0,
+        subtasks: [],
+        notes: ''
+      });
+      $('taskInput').value = '';
+      $('dueDateInput').value = '';
+      persistAll();
+      renderTasks();
+    });
+
+    $('aiSmartParseBtn').addEventListener('click', () => {
+      const txt = $('taskInput').value.trim();
+      if (!txt) return showToast('Type a task description first for Lite AI to analyze.');
+      const res = SiTaLiteAI.parseTaskText(txt);
+      $('prioritySelect').value = res.priority;
+      $('categorySelect').value = res.category;
+      if (res.dueDate) $('dueDateInput').value = res.dueDate;
+      showToast(`✨ Lite AI set ${res.category} • ${res.priority}${res.dueDate ? ' • Due ' + res.dueDate : ''}`);
+    });
+
+    $('searchInput').addEventListener('input', renderTasks);
+    $('filterCategory').addEventListener('change', renderTasks);
+    $('sortSelect').value = sortPref;
+    $('sortSelect').addEventListener('change', (e) => {
+      sortPref = e.target.value;
+      persistAll();
+      renderTasks();
+    });
+
+    // Pomodoro Controls
+    document.querySelectorAll('.pomo-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchPomoMode(btn.dataset.mode));
+    });
+    $('pomoStartBtn').addEventListener('click', startPomo);
+    $('pomoPauseBtn').addEventListener('click', () => { clearInterval(timerInterval); timerInterval = null; updateClockUI(); });
+    $('pomoResetBtn').addEventListener('click', () => switchPomoMode(pomoMode));
+
+    $('cfgFocus').value = pomoCfg.focus;
+    $('cfgShort').value = pomoCfg.short;
+    $('cfgLong').value = pomoCfg.long;
+    $('cfgGoal').value = pomoCfg.goal;
+    ['cfgFocus', 'cfgShort', 'cfgLong', 'cfgGoal'].forEach(id => {
+      $(id).addEventListener('change', () => {
+        pomoCfg = {
+          focus: Math.max(1, Number($('cfgFocus').value) || 25),
+          short: Math.max(1, Number($('cfgShort').value) || 5),
+          long: Math.max(1, Number($('cfgLong').value) || 15),
+          goal: Math.max(1, Number($('cfgGoal').value) || 8)
+        };
+        persistAll();
+        switchPomoMode(pomoMode);
+      });
+    });
+
+    $('autoCycleToggle').checked = autoCycle;
+    $('autoCycleToggle').addEventListener('change', (e) => { autoCycle = e.target.checked; persistAll(); });
+
+    // Email Triage Intake
+    $('triageEmailBtn').addEventListener('click', () => {
+      const raw = $('rawEmailInput').value.trim();
+      if (!raw) return showToast('Paste email text or drop an .eml/.msg file first.');
+      emails.unshift(SiTaLiteAI.triageEmail(raw));
+      $('rawEmailInput').value = '';
+      persistAll();
+      renderEmailQueue();
+      showToast('📥 Email triaged & summarized by SiTa Lite AI!');
+    });
+
+    $('clearEmailsBtn').addEventListener('click', () => { emails = []; persistAll(); renderEmailQueue(); });
+
+    const dropZone = $('emailDropZone');
+    dropZone.addEventListener('click', () => $('emailFileInput').click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      handleEmailFiles(e.dataTransfer.files);
+    });
+    $('emailFileInput').addEventListener('change', (e) => handleEmailFiles(e.target.files));
+
+    function handleEmailFiles(fileList) {
+      [...fileList].forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          emails.unshift(SiTaLiteAI.triageEmail(String(reader.result || '')));
+          persistAll();
+          renderEmailQueue();
+          showToast(`📥 Parsed ${file.name}`);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // Save-Anywhere & Import/CSV
+    $('saveAnywhereBtn').addEventListener('click', saveAnywhere);
+    $('quickSaveBtn').addEventListener('click', quickSaveLinkedFile);
+    $('loadFileBtn').addEventListener('click', () => $('hiddenJsonInput').click());
+    $('hiddenJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (Array.isArray(data)) tasks = data;
+          else {
+            if (Array.isArray(data.tasks)) tasks = data.tasks;
+            if (Array.isArray(data.emails)) emails = data.emails;
+            if (data.stats) stats = data.stats;
+            if (data.pomoCfg) pomoCfg = data.pomoCfg;
+            if (data.profile) profile = data.profile;
+          }
+          persistAll();
+          applyProfile();
+          renderTasks();
+          renderEmailQueue();
+          showToast(`📂 Loaded workspace from ${file.name}!`);
+        } catch (err) {
+          showToast('⚠ Invalid JSON workspace file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      const rows = [['ID', 'Task', 'Category', 'Priority', 'DueDate', 'Recurring', 'Completed', 'Pomodoros']];
+      tasks.forEach(t => rows.push([t.id, `"${(t.text || '').replace(/"/g, '""')}"`, t.category, t.priority, t.dueDate || '', t.recurring || 'none', t.completed, t.pomos || 0]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sita-tasks-${todayISO()}.csv`;
+      a.click();
+    });
+
+    // Workspace Profile & Legacy v13 Migration Modal
+    $('openProfileBtn').addEventListener('click', () => {
+      $('profTitle').value = profile.title || 'SiTa Workspace';
+      $('profUser').value = profile.user || '';
+      $('profHubUrl').value = profile.hubUrl || '';
+      $('profileModal').classList.add('open');
+    });
+    $('closeProfileBtn').addEventListener('click', () => $('profileModal').classList.remove('open'));
+    $('saveProfileBtn').addEventListener('click', () => {
+      profile = {
+        title: $('profTitle').value.trim() || 'SiTa Workspace',
+        user: $('profUser').value.trim(),
+        hubUrl: $('profHubUrl').value.trim()
+      };
+      persistAll();
+      applyProfile();
+      $('profileModal').classList.remove('open');
+      showToast('✅ Workspace profile updated!');
+    });
+
+    $('migrateLegacyBtn').addEventListener('click', () => {
+      const legacyTasks = localStorage.getItem('reginald_todo_assistant_v2');
+      const legacyStats = localStorage.getItem('reginald_todo_pomo_stats_v1');
+      if (!legacyTasks && !legacyStats) {
+        return showToast('No legacy reginald_todo_* data found in this browser.');
+      }
+      if (legacyTasks) {
+        const parsed = JSON.parse(legacyTasks);
+        if (Array.isArray(parsed)) tasks = [...parsed, ...tasks];
+      }
+      if (legacyStats) {
+        const st = JSON.parse(legacyStats);
+        stats.sessions += st.sessions || 0;
+        stats.focusMinutes += st.focusMinutes || 0;
+      }
+      persistAll();
+      renderTasks();
+      showToast('🔄 Migrated Simple To-Do Assistant v13 data into SiTa!');
+    });
+
+    // Theme & Keyboard Shortcuts
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(KEYS.THEME, theme);
+    }
+    setTheme(localStorage.getItem(KEYS.THEME) || 'dark');
+    $('themeToggleBtn').addEventListener('click', () => {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); $('taskInput').focus(); }
+      if (e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); timerInterval ? $('pomoPauseBtn').click() : startPomo(); }
+      if (e.altKey && e.key.toLowerCase() === 't') { e.preventDefault(); $('themeToggleBtn').click(); }
+    });
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('installPwaBtn').style.display = 'inline-flex';
+    });
+    $('installPwaBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $('installPwaBtn').style.display = 'none';
+    });
+
+    // Boot
+    applyProfile();
+    switchPomoMode('focus');
+    renderTasks();
+    renderEmailQueue();
+  </script>
+</body>
+</html>
