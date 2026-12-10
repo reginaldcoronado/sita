@@ -6,15 +6,18 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.1.0] — 2026-12-10 (Eye-Friendly Grade-1 UI, Infinite Calendar, Alarm Clock & Sticky Notepad)
 
+### Added
+* Eye-friendly WCAG AAA warm-paper Light mode, low-halations Dark mode, and 3-step text magnifier (`A` / `A+` / `A++`) for glasses wearers.
+* Grade-1 4-tab layout (`Today`, `Calendar`, `Clock`, `Notes`) responsive from smartwatch (`<=340px`) to phone and laptop.
+* Infinite Calendar (`Prev`/`Next` forever + Jump to Year) linked to tasks, schedule alarms, and sticky notes.
+* Live Digital Clock (`12h`/`24h`) with date/time reminder alarms, Web Audio chimes, full-screen wake alert, and 5-minute snooze.
+* Built-in color-coded Sticky Notepad with optional Calendar date and Alarm pairing.
 
 \---
 
-
-
 \## \[v1.0.0] — 2026-12-09 (Standalone Spin-Out \& PWA Upgrade)
-
-
 
 \### Added
 
