@@ -385,10 +385,11 @@
     </div>
 
     <div class="eye-controls" role="group" aria-label="Eye Comfort Controls">
-      <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
-      <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
-      <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
-    </div>
+  <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
+  <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
+  <button type="button" class="btn btn-sm btn-primary" onclick="openHowToModal()" aria-label="Open Quick Instructions">❓ How-To</button>
+  <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
+</div>
   </header>
 
   <main class="container">
@@ -535,7 +536,52 @@
       <span class="lbl">Notes</span>
     </button>
   </nav>
+<!-- =========================================================
+     DEDICATED HOW-TO & QUICK INSTRUCTIONS MODAL (v1.1.1)
+     ========================================================= -->
+<div class="alarm-modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" onclick="if(event.target===this) closeHowToModal()">
+  <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
+      <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.1.1)</h2>
+      <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
+    </div>
 
+    <!-- 1. HOW TO ACCESS & INSTALL -->
+    <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
+      <h3>1. 🌐 How to Access &amp; Install on Any Device</h3>
+      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
+        <li><strong>Web Link (Any Browser):</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on your laptop, tablet, phone, or smartwatch browser.</li>
+        <li><strong>Android Phone / Windows Edge &amp; Chrome:</strong> Tap the <strong>📲 Install</strong> button in the top bar (or browser menu → <em>Install App</em>) to put the SiTa icon on your home screen.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon (<code>□↑</code>) at the bottom of Safari, scroll down, and tap <strong>Add to Home Screen</strong>.</li>
+        <li><strong>Eye Comfort Controls:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong> for anti-glare themes, or tap <strong>🔍 A / A+ / A++</strong> to make all letters bigger for easier reading.</li>
+      </ul>
+    </div>
+
+    <!-- 2. HOW TO WORK EACH TAB -->
+    <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
+      <h3>2. 👆 How to Work Each Button (4 Easy Tabs)</h3>
+      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
+        <li><strong>✅ Today:</strong> Type what you need to do, pick a date (and optional alarm time), and tap <strong>➕ Add</strong>. Tap the big square checkbox when finished!</li>
+        <li><strong>📅 Calendar (Infinite):</strong> Tap <strong>◀ Prev</strong> or <strong>Next ▶</strong> forever into any past or future year, or type any year and tap <strong>Go</strong>. Tap any day box to add or view schedules on that date.</li>
+        <li><strong>⏰ Clock &amp; Alarms:</strong> View the live clock (12-hour or 24-hour) and set reminder alarms with a chime sound and <strong>💤 Snooze 5m</strong> button.</li>
+        <li><strong>📝 Notes (Sticky Wall):</strong> Pick a sticky note color (Yellow, Green, Blue, Pink), write a note, and optionally attach a Calendar date + Alarm time before tapping <strong>📌 Pin Sticky Note</strong>.</li>
+      </ul>
+    </div>
+
+    <!-- 3. HOW TO DOWNLOAD & SAVE OFFLINE -->
+    <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
+      <h3>3. 💾 How to Download Your Data or Offline App</h3>
+      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
+        <li><strong>Save Your Tasks, Alarms &amp; Notes:</strong> On the <strong>✅ Today</strong> screen, tap <strong>💾 Save Backup</strong> to save a <code>.json</code> file anywhere on your computer or phone. Tap <strong>📂 Load</strong> anytime to restore it.</li>
+        <li><strong>Download Standalone Offline App:</strong> Visit <strong>github.com/reginaldcoronado/sita</strong>, click the green <strong>&lt;&gt; Code → Download ZIP</strong> button, unzip the folder, and double-click <code>index.html</code> to run 100% offline with zero internet needed.</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center;">
+      <button type="button" class="btn btn-primary" onclick="closeHowToModal()">👍 Got It — Back to SiTa</button>
+    </div>
+  </div>
+</div>
   <!-- FULL-SCREEN REMINDER ALARM MODAL -->
   <div class="alarm-modal" id="alarmModal" role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
     <div class="alarm-box">
@@ -894,7 +940,13 @@
         </div>
       `).join('');
     }
+function openHowToModal() {
+  document.getElementById('howToModal').classList.add('ringing');
+}
 
+function closeHowToModal() {
+  document.getElementById('howToModal').classList.remove('ringing');
+}
     function dismissRingingAlarm() {
       document.getElementById('alarmModal').classList.remove('ringing');
       state.ringingAlarmId = null;

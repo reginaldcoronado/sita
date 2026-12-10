@@ -6,6 +6,11 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.1.1] — 2026-12-10 (Dedicated `❓ How-To` Quick Instructions Modal)
+
+### Added
+* Dedicated **`❓ How-To`** button in the top eye-comfort header opening a large-print, 3-part quick guide (**How to Access & Install**, **How to Work Each Tab**, and **How to Download Your Data or Offline App**) while keeping the primary workspace clutter-free.
+
 ## [v1.1.0] — 2026-12-10 (Eye-Friendly Grade-1 UI, Infinite Calendar, Alarm Clock & Sticky Notepad)
 
 ### Added
