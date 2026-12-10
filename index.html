@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SiTa v1.1.0 — Easy Tasks, Infinite Calendar, Alarm Clock & Sticky Notes</title>
-  <meta name="description" content="Eye-friendly, Grade-1 simple task manager, infinite calendar, schedule alarm clock, sticky notepad, email triage, and offline PWA." />
-  <meta property="og:title" content="SiTa v1.1.0 — Easy Tasks, Calendar, Clock & Sticky Notes" />
+  <title>SiTa v1.2.0 — Easy Tasks, Medicine Reminders, Infinite Calendar & Sticky Notes</title>
+  <meta name="description" content="Eye-friendly, Grade-1 simple recurring task manager, medicine alarm clock, infinite calendar, sticky notepad, and offline PWA." />
+  <meta property="og:title" content="SiTa v1.2.0 — Easy Tasks, Recurring Reminders, Calendar & Clock" />
   <meta property="og:url" content="https://sita-dxk.pages.dev/" />
   <meta name="theme-color" content="#faf8f5" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,10 +13,9 @@
   <link rel="manifest" href="./manifest.json" />
   <style>
     /* =====================================================================
-       EYE-FRIENDLY WCAG AAA PALETTE (NO HARSH PURE WHITE OR HALO BLACK)
+       EYE-FRIENDLY WCAG AAA PALETTE (GLASSES & ASTIGMATISM FRIENDLY)
        ===================================================================== */
     :root {
-      --scale: 1;
       --bg: #faf8f5;
       --surface: #ffffff;
       --surface-alt: #f2efe9;
@@ -64,17 +63,14 @@
       padding-bottom: 5.5rem;
     }
 
-    button, input, select, textarea {
-      font: inherit;
-      color: inherit;
-    }
+    button, input, select, textarea { font: inherit; color: inherit; }
 
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
 
-    /* TOP BAR — ADAPTS FROM SMARTWATCH TO LAPTOP */
+    /* TOP BAR */
     .topbar {
       position: sticky;
       top: 0;
@@ -136,19 +132,11 @@
       border-color: var(--primary);
     }
     .btn-primary:hover { opacity: 0.92; background: var(--primary); }
-    .btn-danger {
-      border-color: var(--danger);
-      color: var(--danger);
-    }
+    .btn-danger { border-color: var(--danger); color: var(--danger); }
     .btn-sm { min-height: 44px; padding: 0.35rem 0.7rem; font-size: 0.9rem; }
 
     /* MAIN CONTAINER */
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-
+    .container { max-width: 980px; margin: 0 auto; padding: 1rem; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -163,7 +151,20 @@
 
     h1, h2, h3 { margin: 0 0 0.65rem 0; line-height: 1.25; }
 
-    /* GRADE-1 BIG TAB BAR (FIXED BOTTOM ON WATCH/PHONE, CLEAN BAR ON LAPTOP) */
+    /* TOAST FEEDBACK BANNER (FOR RECURRING TASK ROLLOVER) */
+    .toast-banner {
+      display: none;
+      background: var(--success);
+      color: #ffffff;
+      font-weight: 800;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 0.85rem;
+      text-align: center;
+    }
+    .toast-banner.show { display: block; }
+
+    /* GRADE-1 BIG TAB BAR */
     .nav-bar {
       position: fixed;
       bottom: 0;
@@ -194,10 +195,7 @@
     }
 
     .nav-btn .ico { font-size: 1.3rem; line-height: 1.1; }
-    .nav-btn.active {
-      background: var(--primary);
-      color: var(--primary-text);
-    }
+    .nav-btn.active { background: var(--primary); color: var(--primary-text); }
 
     /* INPUTS */
     .input-row {
@@ -213,10 +211,10 @@
       border: 2px solid var(--border);
       border-radius: 12px;
       background: var(--bg);
-      flex: 1 1 180px;
+      flex: 1 1 165px;
     }
 
-    /* TASK ITEMS */
+    /* TASK ITEMS & RECURRING BADGES */
     .task-item {
       display: flex;
       align-items: center;
@@ -229,10 +227,7 @@
       margin-bottom: 0.6rem;
     }
 
-    .task-item.done .task-title {
-      text-decoration: line-through;
-      opacity: 0.65;
-    }
+    .task-item.done .task-title { text-decoration: line-through; opacity: 0.65; }
 
     .task-check {
       width: 32px;
@@ -245,7 +240,22 @@
     .task-meta {
       font-size: 0.85rem;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin-top: 0.2rem;
+    }
+
+    .repeat-badge {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 0.05rem 0.55rem;
+      font-size: 0.8rem;
+      font-weight: 800;
     }
 
     /* INFINITE CALENDAR */
@@ -258,11 +268,7 @@
       margin-bottom: 0.75rem;
     }
 
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 0.35rem;
-    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; }
 
     .cal-dow {
       text-align: center;
@@ -303,25 +309,11 @@
       margin-bottom: 1rem;
     }
 
-    .big-clock-time {
-      font-size: 2.3rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
-    }
-
-    .big-clock-date {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
+    .big-clock-time { font-size: 2.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .big-clock-date { font-size: 1rem; font-weight: 700; color: var(--text-muted); }
 
     /* STICKY NOTES WALL */
-    .sticky-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 0.85rem;
-    }
+    .sticky-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.85rem; }
 
     .sticky-card {
       border-radius: 16px;
@@ -340,7 +332,7 @@
     .sticky-blue   { background: #bae6fd; }
     .sticky-pink   { background: #fbcfe8; }
 
-    /* FULL-SCREEN ALARM RING BANNER */
+    /* MODAL BACKDROP (ALARM & HOW-TO GUIDE) */
     .alarm-modal {
       display: none;
       position: fixed;
@@ -380,34 +372,52 @@
   <header class="topbar">
     <div class="brand">
       <span>🌟 SiTa</span>
-      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.1.0</span>
+      <span class="full-label" style="font-size:0.8rem;color:var(--text-muted);">v1.2.0</span>
       <button type="button" class="live-pill" id="headerClockBtn" onclick="switchView('clock')" title="Open Clock & Alarms">--:--</button>
     </div>
 
     <div class="eye-controls" role="group" aria-label="Eye Comfort Controls">
-  <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
-  <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
-  <button type="button" class="btn btn-sm btn-primary" onclick="openHowToModal()" aria-label="Open Quick Instructions">❓ How-To</button>
-  <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
-</div>
+      <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()" aria-label="Switch Light or Dark Theme">☀️ Light</button>
+      <button type="button" class="btn btn-sm" onclick="cycleScale()" aria-label="Change Text Size">🔍 <span id="scaleLabel">A</span></button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openHowToModal()" aria-label="Open Quick Instructions">❓ How-To</button>
+      <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
+    </div>
   </header>
 
   <main class="container">
 
+    <!-- FRIENDLY CONFIRMATION TOAST (E.G. MEDICINE ROLLED OVER TO TOMORROW) -->
+    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
     <!-- =========================================================
-         TAB 1: TODAY (GRADE-1 SIMPLE TASKS + OPTIONAL TOOLS)
+         TAB 1: TODAY (ONE-TIME & RECURRING TASKS + MEDICINE PRESET)
          ========================================================= -->
     <section id="view-today" class="view active" aria-label="Today Tasks">
       <div class="card">
         <h2>✅ What Should We Do Today?</h2>
         <div class="input-row">
-          <input type="text" id="taskInput" placeholder="Type a task here (e.g., Call Mom at 3 PM)..." aria-label="New task name" />
-          <input type="date" id="taskDateInput" aria-label="Task date" />
+          <input type="text" id="taskInput" placeholder="e.g., 💊 Take morning medicine, Pay bills..." aria-label="New task name" />
+          <select id="taskRepeatInput" aria-label="How often should this repeat?">
+            <option value="none">🔁 Once</option>
+            <option value="daily">🔁 Every Day</option>
+            <option value="weekly">🔁 Every Week</option>
+            <option value="monthly">🔁 Every Month</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <input type="date" id="taskDateInput" aria-label="Start date" />
           <input type="time" id="taskTimeInput" aria-label="Optional alarm time" title="Optional alarm time" />
           <button type="button" class="btn btn-primary" onclick="addTask()">➕ Add</button>
         </div>
+
+        <!-- ONE-TAP MEDICINE / DAILY ROUTINE QUICK-FILL -->
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <button type="button" class="btn btn-sm" onclick="quickFillMedicine('💊 Take Morning Medicine', '08:00')">💊 + Morning Meds (8 AM)</button>
+          <button type="button" class="btn btn-sm" onclick="quickFillMedicine('💊 Take Evening Medicine', '20:00')">💊 + Evening Meds (8 PM)</button>
+        </div>
+
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-          <span id="todaySummary" style="font-weight:700;color:var(--text-muted);">0 tasks left today</span>
+          <span id="todaySummary" style="font-weight:700;color:var(--text-muted);">0 tasks left</span>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm" onclick="exportBackup()">💾 Save Backup</button>
             <label class="btn btn-sm" style="cursor:pointer;">📂 Load <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
@@ -417,7 +427,7 @@
 
       <div id="taskList"></div>
 
-      <!-- COLLAPSIBLE EXTRA TOOLS (EMAIL TRIAGE & FOCUS TIMER) -->
+      <!-- COLLAPSIBLE EXTRA TOOLS (EMAIL TRIAGE) -->
       <details class="card">
         <summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;">📥 Extra Tools: Paste Email to Create Task</summary>
         <div style="margin-top:0.75rem;">
@@ -430,7 +440,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: INFINITE CALENDAR
+         TAB 2: INFINITE CALENDAR (SHOWS RECURRING ROUTINES TOO)
          ========================================================= -->
     <section id="view-calendar" class="view" aria-label="Infinite Calendar">
       <div class="card">
@@ -451,12 +461,17 @@
         <div class="cal-grid" id="calDaysGrid"></div>
       </div>
 
-      <!-- SELECTED DAY AGENDA (TASKS + ALARMS + STICKY NOTES ON THAT DATE) -->
       <div class="card" id="dayAgendaCard">
         <h3 id="selectedDayHeading">📅 Selected Day</h3>
         <div class="input-row">
-          <input type="text" id="calQuickTitle" placeholder="Add schedule item or reminder for this day..." />
+          <input type="text" id="calQuickTitle" placeholder="Add schedule or medicine reminder..." />
           <input type="time" id="calQuickTime" value="09:00" />
+          <select id="calQuickRepeat" aria-label="Repeat frequency">
+            <option value="none">🔁 Once</option>
+            <option value="daily">🔁 Every Day</option>
+            <option value="weekly">🔁 Every Week</option>
+            <option value="monthly">🔁 Every Month</option>
+          </select>
           <button type="button" class="btn btn-primary" onclick="addCalendarSchedule()">⏰ Schedule</button>
         </div>
         <div id="selectedDayItems"></div>
@@ -464,7 +479,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 3: CLOCK & SCHEDULE REMINDER ALARMS
+         TAB 3: CLOCK & RECURRING REMINDER ALARMS
          ========================================================= -->
     <section id="view-clock" class="view" aria-label="Clock and Alarms">
       <div class="card">
@@ -477,9 +492,17 @@
           </div>
         </div>
 
-        <h3>⏰ Set Calendar Reminder Alarm</h3>
+        <h3>⏰ Set One-Time or Daily Reminder Alarm</h3>
         <div class="input-row">
-          <input type="text" id="alarmLabelInput" placeholder="Alarm label (e.g., Take Medicine, Team Call)..." />
+          <input type="text" id="alarmLabelInput" placeholder="e.g., 💊 Take Medicine, Stretch Break..." />
+          <select id="alarmRepeatInput" aria-label="Alarm repeat frequency">
+            <option value="none">🔁 Once</option>
+            <option value="daily">🔁 Every Day</option>
+            <option value="weekly">🔁 Every Week</option>
+            <option value="monthly">🔁 Every Month</option>
+          </select>
+        </div>
+        <div class="input-row">
           <input type="date" id="alarmDateInput" />
           <input type="time" id="alarmTimeInput" />
           <button type="button" class="btn btn-primary" onclick="addAlarm()">➕ Set Alarm</button>
@@ -496,7 +519,7 @@
       <div class="card">
         <h2>📝 Sticky Notepad (Links to Calendar & Alarms)</h2>
         <div class="input-row">
-          <input type="text" id="noteTitleInput" placeholder="Note title..." />
+          <input type="text" id="noteTitleInput" placeholder="Note title (e.g., Medicine Dosage)..." />
           <select id="noteColorInput" aria-label="Sticky note color">
             <option value="yellow">🟡 Sunny Yellow</option>
             <option value="green">🟢 Mint Green</option>
@@ -504,10 +527,10 @@
             <option value="pink">🩷 Rose Pink</option>
           </select>
         </div>
-        <textarea id="noteBodyInput" rows="3" style="width:100%;margin-bottom:0.6rem;" placeholder="Write your note or reminder here..."></textarea>
+        <textarea id="noteBodyInput" rows="3" style="width:100%;margin-bottom:0.6rem;" placeholder="Write your note or medicine instructions here..."></textarea>
         <div class="input-row">
-          <input type="date" id="noteDateInput" aria-label="Optional calendar date" title="Optional Calendar Date" />
-          <input type="time" id="noteTimeInput" aria-label="Optional alarm time" title="Optional Reminder Alarm Time" />
+          <input type="date" id="noteDateInput" aria-label="Optional calendar date" />
+          <input type="time" id="noteTimeInput" aria-label="Optional alarm time" />
           <button type="button" class="btn btn-primary" onclick="addStickyNote()">📌 Pin Sticky Note</button>
         </div>
       </div>
@@ -536,52 +559,48 @@
       <span class="lbl">Notes</span>
     </button>
   </nav>
-<!-- =========================================================
-     DEDICATED HOW-TO & QUICK INSTRUCTIONS MODAL (v1.1.1)
-     ========================================================= -->
-<div class="alarm-modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" onclick="if(event.target===this) closeHowToModal()">
-  <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
-      <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.1.1)</h2>
-      <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
-    </div>
 
-    <!-- 1. HOW TO ACCESS & INSTALL -->
-    <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-      <h3>1. 🌐 How to Access &amp; Install on Any Device</h3>
-      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-        <li><strong>Web Link (Any Browser):</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on your laptop, tablet, phone, or smartwatch browser.</li>
-        <li><strong>Android Phone / Windows Edge &amp; Chrome:</strong> Tap the <strong>📲 Install</strong> button in the top bar (or browser menu → <em>Install App</em>) to put the SiTa icon on your home screen.</li>
-        <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon (<code>□↑</code>) at the bottom of Safari, scroll down, and tap <strong>Add to Home Screen</strong>.</li>
-        <li><strong>Eye Comfort Controls:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong> for anti-glare themes, or tap <strong>🔍 A / A+ / A++</strong> to make all letters bigger for easier reading.</li>
-      </ul>
-    </div>
+  <!-- DEDICATED HOW-TO & QUICK INSTRUCTIONS MODAL -->
+  <div class="alarm-modal" id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" onclick="if(event.target===this) closeHowToModal()">
+    <div class="alarm-box" style="max-width:680px;max-height:86vh;overflow-y:auto;text-align:left;border-color:var(--primary);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;border-bottom:2px solid var(--border);padding-bottom:0.65rem;margin-bottom:0.85rem;">
+        <h2 id="howToTitle" style="margin:0;">📖 Quick How-To Guide (SiTa v1.2.0)</h2>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeHowToModal()" aria-label="Close How-To Guide">✖ Close</button>
+      </div>
 
-    <!-- 2. HOW TO WORK EACH TAB -->
-    <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
-      <h3>2. 👆 How to Work Each Button (4 Easy Tabs)</h3>
-      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-        <li><strong>✅ Today:</strong> Type what you need to do, pick a date (and optional alarm time), and tap <strong>➕ Add</strong>. Tap the big square checkbox when finished!</li>
-        <li><strong>📅 Calendar (Infinite):</strong> Tap <strong>◀ Prev</strong> or <strong>Next ▶</strong> forever into any past or future year, or type any year and tap <strong>Go</strong>. Tap any day box to add or view schedules on that date.</li>
-        <li><strong>⏰ Clock &amp; Alarms:</strong> View the live clock (12-hour or 24-hour) and set reminder alarms with a chime sound and <strong>💤 Snooze 5m</strong> button.</li>
-        <li><strong>📝 Notes (Sticky Wall):</strong> Pick a sticky note color (Yellow, Green, Blue, Pink), write a note, and optionally attach a Calendar date + Alarm time before tapping <strong>📌 Pin Sticky Note</strong>.</li>
-      </ul>
-    </div>
+      <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
+        <h3>1. 🌐 How to Access &amp; Install on Any Device</h3>
+        <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
+          <li><strong>Web Link (Any Browser):</strong> Open <strong>https://sita-dxk.pages.dev/</strong> on your laptop, tablet, phone, or smartwatch browser.</li>
+          <li><strong>Android / Desktop Chrome &amp; Edge:</strong> Tap <strong>📲 Install</strong> in the top bar (or browser menu → <em>Install App</em>) to put SiTa on your home screen.</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon (<code>□↑</code>), scroll down, and tap <strong>Add to Home Screen</strong>.</li>
+          <li><strong>Eye Comfort:</strong> Tap <strong>☀️ Light / 🌙 Dark</strong> for anti-glare themes, or <strong>🔍 A / A+ / A++</strong> to make all letters bigger.</li>
+        </ul>
+      </div>
 
-    <!-- 3. HOW TO DOWNLOAD & SAVE OFFLINE -->
-    <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
-      <h3>3. 💾 How to Download Your Data or Offline App</h3>
-      <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
-        <li><strong>Save Your Tasks, Alarms &amp; Notes:</strong> On the <strong>✅ Today</strong> screen, tap <strong>💾 Save Backup</strong> to save a <code>.json</code> file anywhere on your computer or phone. Tap <strong>📂 Load</strong> anytime to restore it.</li>
-        <li><strong>Download Standalone Offline App:</strong> Visit <strong>github.com/reginaldcoronado/sita</strong>, click the green <strong>&lt;&gt; Code → Download ZIP</strong> button, unzip the folder, and double-click <code>index.html</code> to run 100% offline with zero internet needed.</li>
-      </ul>
-    </div>
+      <div class="card" style="background:var(--bg);margin-bottom:0.75rem;">
+        <h3>2. 🔁 How Recurring Tasks &amp; Medicine Reminders Work</h3>
+        <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
+          <li><strong>Set a Daily Medicine Routine:</strong> Type <em>"Take morning medicine"</em>, pick <strong>🔁 Every Day</strong>, pick an alarm time (or tap <strong>💊 + Morning Meds</strong>), and tap <strong>➕ Add</strong>.</li>
+          <li><strong>Auto-Next-Day Rollover:</strong> When you check off a repeating task today, SiTa celebrates and automatically moves it to tomorrow (or next week/month) while keeping your daily alarm active!</li>
+          <li><strong>📅 Calendar, ⏰ Clock &amp; 📝 Notes:</strong> Tap any future date on the Infinite Calendar to see repeating schedules, set daily alarms on the Clock tab, or pin color-coded Sticky Notes.</li>
+        </ul>
+      </div>
 
-    <div style="text-align:center;">
-      <button type="button" class="btn btn-primary" onclick="closeHowToModal()">👍 Got It — Back to SiTa</button>
+      <div class="card" style="background:var(--bg);margin-bottom:0.85rem;">
+        <h3>3. 💾 How to Download Your Data or Offline App</h3>
+        <ul style="margin:0.4rem 0 0 1.2rem;padding:0;line-height:1.6;">
+          <li><strong>Save Your Tasks, Alarms &amp; Notes:</strong> On <strong>✅ Today</strong>, tap <strong>💾 Save Backup</strong> to save a <code>.json</code> file anywhere on your computer or phone. Tap <strong>📂 Load</strong> anytime to restore it.</li>
+          <li><strong>Download Offline App:</strong> Visit <strong>github.com/reginaldcoronado/sita</strong>, click <strong>&lt;&gt; Code → Download ZIP</strong>, unzip it, and open <code>index.html</code> offline anytime.</li>
+        </ul>
+      </div>
+
+      <div style="text-align:center;">
+        <button type="button" class="btn btn-primary" onclick="closeHowToModal()">👍 Got It — Back to SiTa</button>
+      </div>
     </div>
   </div>
-</div>
+
   <!-- FULL-SCREEN REMINDER ALARM MODAL -->
   <div class="alarm-modal" id="alarmModal" role="alertdialog" aria-modal="true" aria-labelledby="ringTitle">
     <div class="alarm-box">
@@ -597,7 +616,7 @@
 
   <script>
     /* =====================================================================
-       STATE & WHITE-LABEL LOCALSTORAGE (COMPATIBLE WITH SITA v1.0.0)
+       STATE & WHITE-LABEL LOCALSTORAGE
        ===================================================================== */
     const KEYS = {
       tasks:  'sita_tasks_v1',
@@ -608,9 +627,47 @@
       fmt24:  'sita_clock_24h_v1'
     };
 
+    const REPEAT_LABELS = {
+      none:    'Once',
+      daily:   'Every Day',
+      weekly:  'Every Week',
+      monthly: 'Every Month'
+    };
+
     function todayISO() {
       const d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function addIntervalISO(isoDate, repeat) {
+      const parts = (isoDate || todayISO()).split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (repeat === 'daily')   d.setDate(d.getDate() + 1);
+      if (repeat === 'weekly')  d.setDate(d.getDate() + 7);
+      if (repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function matchesRecurrence(startISO, targetISO, repeat) {
+      if (!startISO || !targetISO) return false;
+      if (startISO === targetISO) return true;
+      if (!repeat || repeat === 'none') return false;
+      if (targetISO < startISO) return false;
+
+      const [sy, sm, sd] = startISO.split('-').map(Number);
+      const [ty, tm, td] = targetISO.split('-').map(Number);
+      const sDate = new Date(sy, sm - 1, sd);
+      const tDate = new Date(ty, tm - 1, td);
+
+      if (repeat === 'daily') return true;
+      if (repeat === 'weekly') {
+        const diffDays = Math.round((tDate - sDate) / 86400000);
+        return diffDays >= 0 && diffDays % 7 === 0;
+      }
+      if (repeat === 'monthly') {
+        return sd === td;
+      }
+      return false;
     }
 
     let state = {
@@ -632,8 +689,17 @@
       localStorage.setItem(KEYS.notes,  JSON.stringify(state.notes));
     }
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+    }
+
     /* =====================================================================
-       EYE-FRIENDLY THEME & TEXT MAGNIFIER (A / A+ / A++)
+       EYE-FRIENDLY THEME & TEXT MAGNIFIER
        ===================================================================== */
     function applyEyeSettings() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -659,7 +725,7 @@
     }
 
     /* =====================================================================
-       GRADE-1 NAVIGATION
+       GRADE-1 NAVIGATION & HOW-TO MODAL
        ===================================================================== */
     function switchView(name) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -672,25 +738,47 @@
       if (name === 'today') renderTasks();
     }
 
+    function openHowToModal() { document.getElementById('howToModal').classList.add('ringing'); }
+    function closeHowToModal() { document.getElementById('howToModal').classList.remove('ringing'); }
+
     /* =====================================================================
-       TASKS + EMAIL TRIAGE
+       TASKS (WITH DAILY / WEEKLY / MONTHLY RECURRING ROLLOVER)
        ===================================================================== */
+    function quickFillMedicine(label, timeStr) {
+      document.getElementById('taskInput').value = label;
+      document.getElementById('taskRepeatInput').value = 'daily';
+      document.getElementById('taskDateInput').value = todayISO();
+      document.getElementById('taskTimeInput').value = timeStr;
+      addTask();
+      showToast(`✅ Added "${label}" every day at ${timeStr}!`);
+    }
+
     function addTask() {
       const input = document.getElementById('taskInput');
       const title = input.value.trim();
       if (!title) return;
-      const dateVal = document.getElementById('taskDateInput').value || todayISO();
-      const timeVal = document.getElementById('taskTimeInput').value;
+      const dateVal   = document.getElementById('taskDateInput').value || todayISO();
+      const timeVal   = document.getElementById('taskTimeInput').value;
+      const repeatVal = document.getElementById('taskRepeatInput').value || 'none';
 
       const id = 't_' + Date.now();
-      state.tasks.unshift({ id, title, dueDate: dateVal, completed: false, category: 'General' });
+      state.tasks.unshift({
+        id,
+        title,
+        dueDate: dateVal,
+        time: timeVal || '',
+        repeat: repeatVal,
+        completed: false,
+        category: repeatVal !== 'none' ? 'Routine' : 'General'
+      });
 
       if (timeVal) {
         state.alarms.push({
           id: 'a_' + Date.now(),
-          label: '✅ ' + title,
+          label: title,
           date: dateVal,
           time: timeVal,
+          repeat: repeatVal,
           enabled: true,
           firedKey: ''
         });
@@ -698,13 +786,24 @@
 
       input.value = '';
       document.getElementById('taskTimeInput').value = '';
+      document.getElementById('taskRepeatInput').value = 'none';
       saveAll();
       renderTasks();
     }
 
     function toggleTask(id) {
       const t = state.tasks.find(x => x.id === id);
-      if (t) t.completed = !t.completed;
+      if (!t) return;
+
+      if (t.repeat && t.repeat !== 'none' && !t.completed) {
+        const nextDate = addIntervalISO(t.dueDate, t.repeat);
+        t.dueDate = nextDate;
+        t.completed = false;
+        showToast(`🎉 Great job! "${t.title}" scheduled next for ${nextDate}.`);
+      } else {
+        t.completed = !t.completed;
+      }
+
       saveAll();
       renderTasks();
     }
@@ -725,6 +824,8 @@
         id: 't_' + Date.now(),
         title: '📧 ' + cleanTitle,
         dueDate: todayISO(),
+        time: '',
+        repeat: 'none',
         completed: false,
         category: 'Email'
       });
@@ -736,29 +837,39 @@
     function renderTasks() {
       const list = document.getElementById('taskList');
       const openCount = state.tasks.filter(t => !t.completed).length;
-      document.getElementById('todaySummary').textContent = `${openCount} task${openCount === 1 ? '' : 's'} left to do`;
+      document.getElementById('todaySummary').textContent = `${openCount} task${openCount === 1 ? '' : 's'} active`;
 
       if (!state.tasks.length) {
-        list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">🎉 All clear! Type a task above to begin.</div>`;
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">🎉 All clear! Add a task or tap a 💊 Medicine button above.</div>`;
         return;
       }
 
-      list.innerHTML = state.tasks.map(t => `
-        <div class="task-item ${t.completed ? 'done' : ''}">
-          <div style="display:flex;align-items:center;gap:0.75rem;flex:1;">
-            <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" aria-label="Mark ${escapeHtml(t.title)} complete" />
-            <div>
-              <div class="task-title" style="font-weight:800;">${escapeHtml(t.title)}</div>
-              <div class="task-meta">📅 ${escapeHtml(t.dueDate || todayISO())}</div>
+      list.innerHTML = state.tasks.map(t => {
+        const rep = t.repeat && t.repeat !== 'none'
+          ? `<span class="repeat-badge">🔁 ${REPEAT_LABELS[t.repeat] || t.repeat}</span>`
+          : '';
+        const timeTag = t.time ? `<span>⏰ ${escapeHtml(t.time)}</span>` : '';
+        return `
+          <div class="task-item ${t.completed ? 'done' : ''}">
+            <div style="display:flex;align-items:center;gap:0.75rem;flex:1;">
+              <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} onchange="toggleTask('${t.id}')" aria-label="Mark ${escapeHtml(t.title)} complete" />
+              <div>
+                <div class="task-title" style="font-weight:800;">${escapeHtml(t.title)}</div>
+                <div class="task-meta">
+                  <span>📅 Next: ${escapeHtml(t.dueDate || todayISO())}</span>
+                  ${timeTag}
+                  ${rep}
+                </div>
+              </div>
             </div>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')" aria-label="Delete task">🗑️</button>
           </div>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')" aria-label="Delete task">🗑️</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     /* =====================================================================
-       INFINITE CALENDAR (ANY YEAR / MONTH INTO INFINITY)
+       INFINITE CALENDAR (PROJECTS RECURRING TASKS & ALARMS INTO INFINITY)
        ===================================================================== */
     const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const DOWS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -792,26 +903,33 @@
     }
 
     function addCalendarSchedule() {
-      const title = document.getElementById('calQuickTitle').value.trim();
-      const time = document.getElementById('calQuickTime').value;
+      const title  = document.getElementById('calQuickTitle').value.trim();
+      const time   = document.getElementById('calQuickTime').value;
+      const repeat = document.getElementById('calQuickRepeat').value || 'none';
       if (!title) return;
+
       state.tasks.unshift({
         id: 't_' + Date.now(),
         title,
         dueDate: state.selectedDate,
+        time: time || '',
+        repeat,
         completed: false,
         category: 'Calendar'
       });
+
       if (time) {
         state.alarms.push({
           id: 'a_' + Date.now(),
-          label: '📅 ' + title,
+          label: title,
           date: state.selectedDate,
           time,
+          repeat,
           enabled: true,
           firedKey: ''
         });
       }
+
       document.getElementById('calQuickTitle').value = '';
       saveAll();
       renderCalendar();
@@ -826,13 +944,12 @@
       const today = todayISO();
 
       let cells = '';
-      for (let i = 0; i < firstDay; i++) {
-        cells += `<div class="cal-day empty"></div>`;
-      }
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day empty"></div>`;
+
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${String(state.calYear).padStart(4,'0')}-${String(state.calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-        const hasTask  = state.tasks.some(t => t.dueDate === iso && !t.completed);
-        const hasAlarm = state.alarms.some(a => a.date === iso && a.enabled);
+        const hasTask  = state.tasks.some(t => !t.completed && matchesRecurrence(t.dueDate, iso, t.repeat));
+        const hasAlarm = state.alarms.some(a => a.enabled && matchesRecurrence(a.date, iso, a.repeat));
         const hasNote  = state.notes.some(n => n.date === iso);
         const dots = (hasTask ? '<span class="dot"></span>' : '') + (hasAlarm ? '<span class="dot"></span>' : '') + (hasNote ? '<span class="dot"></span>' : '');
         const cls = ['cal-day', iso === today ? 'today' : '', iso === state.selectedDate ? 'selected' : ''].join(' ');
@@ -840,21 +957,28 @@
       }
       document.getElementById('calDaysGrid').innerHTML = cells;
 
-      // Render Selected Day Agenda
       document.getElementById('selectedDayHeading').textContent = `📅 Schedule for ${state.selectedDate}`;
-      const dayTasks  = state.tasks.filter(t => t.dueDate === state.selectedDate);
-      const dayAlarms = state.alarms.filter(a => a.date === state.selectedDate);
+      const dayTasks  = state.tasks.filter(t => !t.completed && matchesRecurrence(t.dueDate, state.selectedDate, t.repeat));
+      const dayAlarms = state.alarms.filter(a => a.enabled && matchesRecurrence(a.date, state.selectedDate, a.repeat));
       const dayNotes  = state.notes.filter(n => n.date === state.selectedDate);
 
       let html = '';
-      dayAlarms.forEach(a => { html += `<div class="task-item"><strong>⏰ ${escapeHtml(a.time)} — ${escapeHtml(a.label)}</strong></div>`; });
-      dayTasks.forEach(t =>  { html += `<div class="task-item"><span>✅ ${escapeHtml(t.title)}</span></div>`; });
-      dayNotes.forEach(n =>  { html += `<div class="task-item"><span>📝 ${escapeHtml(n.title)}: ${escapeHtml(n.body)}</span></div>`; });
+      dayAlarms.forEach(a => {
+        const rep = a.repeat && a.repeat !== 'none' ? ` <span class="repeat-badge">🔁 ${REPEAT_LABELS[a.repeat]}</span>` : '';
+        html += `<div class="task-item"><strong>⏰ ${escapeHtml(a.time)} — ${escapeHtml(a.label)}${rep}</strong></div>`;
+      });
+      dayTasks.forEach(t => {
+        const rep = t.repeat && t.repeat !== 'none' ? ` <span class="repeat-badge">🔁 ${REPEAT_LABELS[t.repeat]}</span>` : '';
+        html += `<div class="task-item"><span>✅ ${escapeHtml(t.title)}${rep}</span></div>`;
+      });
+      dayNotes.forEach(n => {
+        html += `<div class="task-item"><span>📝 ${escapeHtml(n.title)}: ${escapeHtml(n.body)}</span></div>`;
+      });
       document.getElementById('selectedDayItems').innerHTML = html || `<p style="color:var(--text-muted);font-weight:600;">Nothing scheduled on this day yet.</p>`;
     }
 
     /* =====================================================================
-       LIVE CLOCK & CALENDAR-LINKED REMINDER ALARMS
+       LIVE CLOCK & DAILY / WEEKLY / MONTHLY REMINDER ALARMS
        ===================================================================== */
     function formatClock(dateObj, includeSeconds) {
       let h = dateObj.getHours();
@@ -893,16 +1017,15 @@
       } catch (e) {}
     }
 
-    function testAlarmSound() {
-      playChime();
-    }
+    function testAlarmSound() { playChime(); }
 
     function addAlarm() {
-      const label = document.getElementById('alarmLabelInput').value.trim() || 'Reminder';
-      const date  = document.getElementById('alarmDateInput').value || todayISO();
-      const time  = document.getElementById('alarmTimeInput').value;
+      const label  = document.getElementById('alarmLabelInput').value.trim() || 'Reminder';
+      const date   = document.getElementById('alarmDateInput').value || todayISO();
+      const time   = document.getElementById('alarmTimeInput').value;
+      const repeat = document.getElementById('alarmRepeatInput').value || 'none';
       if (!time) return;
-      state.alarms.push({ id: 'a_' + Date.now(), label, date, time, enabled: true, firedKey: '' });
+      state.alarms.push({ id: 'a_' + Date.now(), label, date, time, repeat, enabled: true, firedKey: '' });
       document.getElementById('alarmLabelInput').value = '';
       saveAll();
       renderAlarms();
@@ -924,29 +1047,28 @@
     function renderAlarms() {
       const box = document.getElementById('alarmList');
       if (!state.alarms.length) {
-        box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">No alarms set yet. Pick a date and time above!</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;">No alarms set yet. Pick a date, repeat option, and time above!</div>`;
         return;
       }
-      box.innerHTML = state.alarms.map(a => `
-        <div class="task-item">
-          <div>
-            <div style="font-weight:800;font-size:1.1rem;">⏰ ${escapeHtml(a.time)} — ${escapeHtml(a.label)}</div>
-            <div class="task-meta">📅 ${escapeHtml(a.date)} • ${a.enabled ? 'Active' : 'Off'}</div>
+      box.innerHTML = state.alarms.map(a => {
+        const rep = a.repeat && a.repeat !== 'none'
+          ? `<span class="repeat-badge">🔁 ${REPEAT_LABELS[a.repeat] || a.repeat}</span>`
+          : '';
+        return `
+          <div class="task-item">
+            <div>
+              <div style="font-weight:800;font-size:1.1rem;">⏰ ${escapeHtml(a.time)} — ${escapeHtml(a.label)}</div>
+              <div class="task-meta"><span>📅 From ${escapeHtml(a.date)}</span> ${rep} <span>• ${a.enabled ? 'Active' : 'Off'}</span></div>
+            </div>
+            <div style="display:flex;gap:0.4rem;">
+              <button type="button" class="btn btn-sm" onclick="toggleAlarm('${a.id}')">${a.enabled ? '🔔 On' : '🔕 Off'}</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="deleteAlarm('${a.id}')">🗑️</button>
+            </div>
           </div>
-          <div style="display:flex;gap:0.4rem;">
-            <button type="button" class="btn btn-sm" onclick="toggleAlarm('${a.id}')">${a.enabled ? '🔔 On' : '🔕 Off'}</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteAlarm('${a.id}')">🗑️</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
-function openHowToModal() {
-  document.getElementById('howToModal').classList.add('ringing');
-}
 
-function closeHowToModal() {
-  document.getElementById('howToModal').classList.remove('ringing');
-}
     function dismissRingingAlarm() {
       document.getElementById('alarmModal').classList.remove('ringing');
       state.ringingAlarmId = null;
@@ -956,9 +1078,17 @@ function closeHowToModal() {
       const a = state.alarms.find(x => x.id === state.ringingAlarmId);
       if (a) {
         const future = new Date(Date.now() + 5 * 60000);
-        a.date = future.getFullYear() + '-' + String(future.getMonth()+1).padStart(2,'0') + '-' + String(future.getDate()).padStart(2,'0');
-        a.time = String(future.getHours()).padStart(2,'0') + ':' + String(future.getMinutes()).padStart(2,'0');
-        a.firedKey = '';
+        const snoozeDate = future.getFullYear() + '-' + String(future.getMonth()+1).padStart(2,'0') + '-' + String(future.getDate()).padStart(2,'0');
+        const snoozeTime = String(future.getHours()).padStart(2,'0') + ':' + String(future.getMinutes()).padStart(2,'0');
+        state.alarms.push({
+          id: 'a_snooze_' + Date.now(),
+          label: '💤 (Snoozed) ' + a.label,
+          date: snoozeDate,
+          time: snoozeTime,
+          repeat: 'none',
+          enabled: true,
+          firedKey: ''
+        });
         saveAll();
         renderAlarms();
       }
@@ -976,20 +1106,20 @@ function closeHowToModal() {
       const stamp   = curDate + '_' + curHHMM;
 
       state.alarms.forEach(a => {
-        if (a.enabled && a.date === curDate && a.time === curHHMM && a.firedKey !== stamp) {
+        if (a.enabled && matchesRecurrence(a.date, curDate, a.repeat) && a.time === curHHMM && a.firedKey !== stamp) {
           a.firedKey = stamp;
           state.ringingAlarmId = a.id;
           saveAll();
           playChime();
           document.getElementById('ringTitle').textContent  = a.label;
-          document.getElementById('ringDetail').textContent = `📅 ${a.date} at ${a.time}`;
+          document.getElementById('ringDetail').textContent = `📅 ${curDate} at ${a.time}`;
           document.getElementById('alarmModal').classList.add('ringing');
         }
       });
     }
 
     /* =====================================================================
-       BUILT-IN NOTEPAD & CALENDAR-LINKED STICKY NOTES
+       BUILT-IN NOTEPAD & STICKY NOTES
        ===================================================================== */
     function addStickyNote() {
       const title = document.getElementById('noteTitleInput').value.trim() || 'Quick Note';
@@ -1007,6 +1137,7 @@ function closeHowToModal() {
           label: '📝 ' + title,
           date,
           time,
+          repeat: 'none',
           enabled: true,
           firedKey: ''
         });
@@ -1049,7 +1180,7 @@ function closeHowToModal() {
        SAVE-ANYWHERE BACKUP & RESTORE
        ===================================================================== */
     async function exportBackup() {
-      const payload = JSON.stringify({ version: '1.1.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
+      const payload = JSON.stringify({ version: '1.2.0', exportedAt: new Date().toISOString(), ...state }, null, 2);
       if (window.showSaveFilePicker) {
         try {
           const handle = await window.showSaveFilePicker({
@@ -1094,7 +1225,7 @@ function closeHowToModal() {
     }
 
     /* =====================================================================
-       PWA INSTALL PROMPT & SERVICE WORKER
+       PWA INSTALL & SERVICE WORKER
        ===================================================================== */
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {

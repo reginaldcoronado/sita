@@ -6,6 +6,12 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.2.0] — 2026-12-10 (Recurring Tasks & Daily Medicine Alarms)
+
+### Added
+* Grade-1 repeat picker (`🔁 Once`, `🔁 Every Day`, `🔁 Every Week`, `🔁 Every Month`) across **Today**, **Infinite Calendar**, and **Clock** alarms, plus one-tap **💊 Morning Meds (8 AM)** and **💊 Evening Meds (8 PM)** presets.
+* Automatic next-occurrence rollover when checking off a recurring task, paired with infinite future-date projections on the Calendar and daily repeating alarm chimes.
+
 ## [v1.1.1] — 2026-12-10 (Dedicated `❓ How-To` Quick Instructions Modal)
 
 ### Added
