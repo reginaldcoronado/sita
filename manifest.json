@@ -1,24 +1,59 @@
 {
-  "name": "SiTa — Smart Integrated Task & Triage Assistant",
+  "name": "SiTa — Smart Eye-Friendly & Grandparent-Ready Assistant",
   "short_name": "SiTa",
-  "description": "Offline-first mobile PWA task manager, Pomodoro focus timer, universal email triage bridge, and local AI workspace.",
-  "version": "1.0.0",
+  "description": "Zero-server, eye-friendly PWA with Senior/Grandparent Mode, QR Sync, Prescription OCR, Battery Watchdog, Room/Maps Navigator, Voice Co-Pilot, and Pomodoro Timer.",
+  "version": "1.7.0",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0f1115",
-  "theme_color": "#10b981",
-  "categories": ["productivity", "utilities"],
+  "background_color": "#faf8f5",
+  "theme_color": "#1d4ed8",
+  "categories": ["productivity", "health", "utilities"],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  },
+  "shortcuts": [
+    {
+      "name": "Quick Task or Reminder",
+      "short_name": "Quick Task",
+      "description": "Open SiTa directly to add a task or voice reminder",
+      "url": "./?quick=task"
+    },
+    {
+      "name": "Scan Prescription / Order",
+      "short_name": "Scan Order",
+      "description": "Open Camera OCR to scan a medicine bottle or doctor note",
+      "url": "./?quick=scan"
+    },
+    {
+      "name": "Senior / Grandparent Mode",
+      "short_name": "Senior Mode",
+      "description": "Launch oversized Grade-1 Grandparent AI-Ready Mode",
+      "url": "./?senior=1"
+    },
+    {
+      "name": "25m Focus Timer",
+      "short_name": "25m Focus",
+      "description": "Start a 25-minute Pomodoro focus session",
+      "url": "./?quick=pomo"
+    }
+  ],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f1115'/%3E%3Crect x='14' y='14' width='164' height='164' rx='30' fill='%23161a22' stroke='%2310b981' stroke-width='6'/%3E%3Cpath d='M56 98l26 26 54-56' fill='none' stroke='%2310b981' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%231d4ed8'/%3E%3Crect x='14' y='14' width='164' height='164' rx='30' fill='%23faf8f5'/%3E%3Cpath d='M56 98l26 26 54-56' fill='none' stroke='%231d4ed8' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f1115'/%3E%3Crect x='36' y='36' width='440' height='440' rx='80' fill='%23161a22' stroke='%2310b981' stroke-width='16'/%3E%3Cpath d='M150 262l70 70 144-150' fill='none' stroke='%2310b981' stroke-width='42' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%231d4ed8'/%3E%3Crect x='36' y='36' width='440' height='440' rx='80' fill='%23faf8f5'/%3E%3Cpath d='M150 262l70 70 144-150' fill='none' stroke='%231d4ed8' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"

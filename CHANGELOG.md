@@ -6,6 +6,15 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.7.0] — 2026-12-11 (Swiss Army Knife PWA, QR Sync, Prescription OCR & Grandparent AI-Ready Mode)
+
+### Added
+* **👴 Senior / Grandparent AI-Ready Mode (`sita_senior_mode_v1` + `?senior=1`):** One-tap oversized UI (`22px+` typography, `64px` icon+label buttons, 3 core cards: **💊 My Medicines**, **📅 Today's Schedule**, **📞 Call Family / Help**), **🗣️ Ask SiTa** slow spoken co-pilot (`rate = 0.85`), **📸 Read This For Me** camera magnifier/reader, **🛡️ Is This Safe?** local anti-scam message checker, **💚 I Took My Meds / I'm Good** family check-in button, **↩️ 10s Undo Last Tap**, and **🔒 Lock Layout** safeguard.
+* **📲 QR Code Cross-Device & Caregiver Setup Sync:** Generates scannable QR codes from `#import=...` sync payloads (including 1-scan Family Caregiver Senior Setup QR) paired with live camera QR scanning (`BarcodeDetector` + `jsQR` fallback).
+* **💊 Camera Prescription & Doctor's Order Scanner (`OCR`):** Captures medicine bottle labels or discharge papers, extracts text client-side (`Tesseract.js` lazy-cached), parses schedules via `parseNaturalTask()`, and enforces human dosage verification before saving to `sita_tasks_v1` and `sita_dose_log_v1`.
+* **🛠️ 5 Swiss Army Knife PWA Blades:** OS `share_target` receiver + `📋 Paste Clipboard`, Screen Wake Lock (`navigator.wakeLock`) + `🌑 Bedside Dim` OLED overlay, `🎧 Hands-Free Listen` continuous voice command mode, `🆘 ICE / Doctor Card` auto-linked to `sita_dose_log_v1`, and `manifest.json` App Icon `shortcuts` + live task badge count (`navigator.setAppBadge()`).
+* **🔌 Dormant Plug-In Bus (`window.SiTaPlugins`):** Exposes `register()`, `emit()`, `onTaskParsed`, `onAlarmRing`, `onIncomingEmail`, and `onIncomingCall` with `sita_plugin_<name>_v1` storage flags for `reginaldcoronado/sita-pro-lab` (`v1.8.0`).
+
 ## [v1.6.0] — 2026-12-10 (Mobile/Tablet Battery Watchdog & Room/Maps Contact Navigator)
 
 ### Added
