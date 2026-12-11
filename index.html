@@ -1,102 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-scale="1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SiTa v1.7.0 — Eye-Friendly & Grandparent-Ready Swiss Army Assistant</title>
-  <meta name="description" content="Zero-server, eye-friendly PWA with Senior/Grandparent AI-Ready Mode, QR Sync, Prescription OCR, 30%-10% Battery Watchdog, Room/Maps Navigator, Voice Co-Pilot, and Pomodoro Timer." />
-  <meta property="og:title" content="SiTa v1.7.0 — Smart Eye-Friendly & Grandparent-Ready Assistant" />
+  <title>SiTa v1.7.0 — Eye-Friendly Swiss Army Knife &amp; Grandparent AI-Ready PWA</title>
+  <meta name="description" content="Offline-first WCAG AAA eye-friendly PWA with QR Cross-Device Sync, Camera Rx Scanner, Battery Watchdog, Room/Maps Navigator, and 1-Tap Grandparent Mode." />
+  <meta property="og:title" content="SiTa v1.7.0 — Swiss Army Knife &amp; Grandparent AI-Ready PWA" />
   <meta property="og:url" content="https://sita-dxk.pages.dev/" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="theme-color" content="#10b981" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SiTa" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231d4ed8'/%3E%3Cpath d='M52 92l25 25 51-53' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230f1115'/%3E%3Cpath d='M52 92l25 25 51-53' fill='none' stroke='%2310b981' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Optional Offline-Cached Libraries for QR Generation, QR Camera Scan & Rx OCR -->
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
       --bg: #faf8f5;
       --surface: #ffffff;
-      --surface-alt: #f1ede6;
-      --text: #111827;
-      --muted: #374151;
-      --border: #9ca3af;
-      --primary: #1d4ed8;
-      --primary-text: #ffffff;
-      --success: #15803d;
+      --surface-alt: #f2efe9;
+      --ink: #18181b;
+      --ink-muted: #4b5563;
+      --border: #d6d3cd;
+      --accent: #047857;
+      --accent-ink: #ffffff;
       --warn: #b45309;
       --danger: #b91c1c;
+      --info: #1d4ed8;
       --scale: 1;
       --radius: 14px;
+      --tap: 50px;
     }
-    body.dark {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #334155;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --border: #64748b;
-      --primary: #3b82f6;
-      --primary-text: #ffffff;
-      --success: #22c55e;
+
+    html[data-theme="dark"] {
+      --bg: #111318;
+      --surface: #181b22;
+      --surface-alt: #212631;
+      --ink: #f4f4f5;
+      --ink-muted: #cbd5e1;
+      --border: #334155;
+      --accent: #10b981;
+      --accent-ink: #06281e;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --info: #60a5fa;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { font-size: calc(18px * var(--scale)); }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      padding-bottom: 84px;
-      transition: background 0.2s, color 0.2s;
-    }
-    body.senior-mode { --scale: 1.24; }
-    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
 
-    /* Sticky Header & Eye-Comfort Controls */
-    header {
-      background: var(--surface);
-      border-bottom: 2px solid var(--border);
+    html[data-scale="1"] { --scale: 1; }
+    html[data-scale="1.2"] { --scale: 1.2; }
+    html[data-scale="1.4"] { --scale: 1.4; }
+    html.senior-active { --scale: 1.38; --tap: 64px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: calc(17px * var(--scale));
+      line-height: 1.5;
+      padding-bottom: 92px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    /* Header & Eye-Comfort Toolbar */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
       padding: 10px 14px;
-    }
-    .header-top {
-      max-width: 960px;
-      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; }
-    .ver-pill {
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15em;
     }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ver-pill {
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72em;
+      font-weight: 800;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
 
-    /* Buttons (Grade-1 48px+ / Senior 64px+ Tap Targets) */
+    /* Buttons & Inputs */
     .btn {
-      min-height: 48px;
+      min-height: var(--tap);
       padding: 8px 14px;
-      border-radius: 10px;
+      border-radius: var(--radius);
       border: 2px solid var(--border);
       background: var(--surface);
-      color: var(--text);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.92em;
       font-weight: 700;
-      font-size: 0.9rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -104,132 +123,148 @@
       gap: 6px;
       text-decoration: none;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-sm { min-height: 42px; padding: 6px 10px; font-size: 0.82rem; }
-    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
-    .btn-warn { background: var(--warn); color: #fff; border-color: var(--warn); }
-    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .btn-senior-hero {
-      min-height: 68px;
-      font-size: 1.08rem;
+    .btn:hover, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .btn-sm { min-height: 42px; padding: 6px 10px; font-size: 0.82em; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-warn { background: var(--warn); color: #ffffff; border-color: var(--warn); }
+    .btn-danger { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+    .btn-info { background: var(--info); color: #ffffff; border-color: var(--info); }
+    .btn-active { background: var(--surface-alt); border-color: var(--accent); color: var(--accent); }
+
+    input, select, textarea {
       width: 100%;
-      border-radius: 14px;
-    }
-
-    /* Main 4-Tab Nav */
-    .nav-tabs {
-      max-width: 960px;
-      margin: 10px auto 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .tab-btn {
-      min-height: 52px;
-      border-radius: 12px;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border-radius: var(--radius);
       border: 2px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.96em;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    textarea { min-height: 92px; resize: vertical; }
 
-    /* Cards & Inputs */
+    /* Container & Cards */
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--surface);
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 14px;
       margin-bottom: 14px;
     }
-    .card h2, .card h3 { margin-bottom: 10px; font-size: 1.12rem; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input[type="text"], input[type="date"], input[type="time"], input[type="tel"], input[type="number"], select, textarea {
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 2px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-      font-family: inherit;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .muted { color: var(--ink-muted); font-size: 0.88em; }
 
-    /* Task Items */
-    .task-item {
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: var(--surface);
+    /* Swiss Army Knife Blade Strip */
+    .blade-bar {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
     }
-    .task-item.done { opacity: 0.65; }
-    .task-item.done .task-title { text-decoration: line-through; }
-    .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .task-title { font-weight: 800; font-size: 1.02rem; }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      background: var(--warn);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .alert-banner.show { display: flex; flex-wrap: wrap; }
+
+    /* Task Cards */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+    .task-item.done { opacity: 0.65; text-decoration: line-through; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 8px;
-      font-size: 0.78rem;
+      border-radius: 999px;
+      font-size: 0.76em;
       font-weight: 700;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       margin-right: 4px;
     }
 
-    /* Sticky Notes */
-    .note-card { border-radius: 12px; padding: 14px; border: 2px solid var(--border); color: #111827; }
-    .note-yellow { background: #fef08a; }
-    .note-green { background: #bbf7d0; }
-    .note-blue { background: #bae6fd; }
-    .note-pink { background: #fecdd3; }
-
     /* Calendar Grid */
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .cal-day {
-      min-height: 54px;
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .cal-cell {
+      min-height: 52px;
       border: 2px solid var(--border);
       border-radius: 10px;
-      padding: 4px;
-      text-align: center;
+      background: var(--surface);
+      color: var(--ink);
       font-weight: 700;
       cursor: pointer;
-      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
     }
-    .cal-day.today { border-color: var(--primary); background: var(--surface-alt); }
-    .cal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin: 3px auto 0; }
+    .cal-cell.selected { border-color: var(--accent); background: var(--surface-alt); }
+    .cal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 3px; }
 
-    /* Banner & Modals */
-    .alert-banner {
-      display: none;
-      padding: 12px 16px;
-      background: var(--warn);
-      color: #fff;
-      font-weight: 800;
-      text-align: center;
+    /* Sticky Notes */
+    .note-card { border-radius: var(--radius); padding: 12px; border: 2px solid var(--border); }
+    .note-yellow { background: #fef9c3; color: #18181b; }
+    .note-green { background: #dcfce7; color: #18181b; }
+    .note-blue { background: #dbeafe; color: #18181b; }
+    .note-pink { background: #fce7f3; color: #18181b; }
+
+    /* Bottom Grade-1 Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px;
     }
-    .alert-banner.critical { background: var(--danger); }
+    .nav-btn { min-height: 54px; font-size: 0.9em; border-radius: 12px; }
+    .nav-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* Modals & Overlays */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
       z-index: 80;
-      padding: 16px;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 14px;
       overflow-y: auto;
       align-items: center;
       justify-content: center;
@@ -237,510 +272,471 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       background: var(--surface);
-      color: var(--text);
-      border: 3px solid var(--border);
-      border-radius: 16px;
-      max-width: 680px;
+      color: var(--ink);
+      border: 3px solid var(--accent);
+      border-radius: 18px;
+      max-width: 640px;
       width: 100%;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
+      padding: 18px;
     }
 
-    /* Undo Toast */
-    #undoToast {
-      display: none;
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 95;
-      background: #111827;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 14px;
-      border: 2px solid #f59e0b;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-    }
-
-    /* OLED Bedside Dim Overlay */
+    /* Bedside OLED Dim Overlay */
     #bedsideOverlay {
       display: none;
       position: fixed;
       inset: 0;
+      z-index: 95;
       background: #000000;
-      color: #38bdf8;
-      z-index: 100;
+      color: #10b981;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
     }
-    #bedsideOverlay.active { display: flex; }
+    #bedsideOverlay.open { display: flex; }
+    #bedsideClock { font-size: clamp(3.4rem, 14vw, 7rem); font-weight: 800; letter-spacing: 2px; }
 
-    /* Smartwatch <=340px Compact Mode */
+    /* Grandparent AI-Ready Mode */
+    #seniorView { display: none; }
+    html.senior-active #standardView,
+    html.senior-active .bottom-nav,
+    html.senior-active .blade-bar { display: none !important; }
+    html.senior-active #seniorView { display: block; }
+
+    .senior-big-btn {
+      width: 100%;
+      min-height: 76px;
+      font-size: 1.15em;
+      justify-content: flex-start;
+      padding: 14px 18px;
+      text-align: left;
+    }
+
+    /* Undo Toast */
+    #undoBanner {
+      display: none;
+      position: fixed;
+      bottom: 84px;
+      left: 14px;
+      right: 14px;
+      z-index: 75;
+      background: #18181b;
+      color: #ffffff;
+      border: 2px solid #10b981;
+      border-radius: 14px;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #undoBanner.show { display: flex; }
+
+    /* Smartwatch Compact Mode (<= 340px) */
     @media (max-width: 340px) {
+      .topbar { padding: 6px; }
+      .btn { min-height: 44px; padding: 6px 8px; font-size: 0.8em; }
       .container { padding: 8px; }
-      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
-      .btn { min-height: 44px; padding: 6px 8px; font-size: 0.8rem; }
     }
 
     /* Clean Print Sheet */
     @media print {
-      header, .nav-tabs, .no-print, #undoToast, .modal-backdrop { display: none !important; }
-      body { background: #fff; color: #000; padding: 0; }
-      .card, .task-item { border: 1px solid #000; box-shadow: none; }
+      .topbar, .blade-bar, .bottom-nav, .btn, input, select, textarea { display: none !important; }
+      body { padding: 0; background: #ffffff; color: #000000; }
+      .card, .task-item { border: 1px solid #333333; }
     }
   </style>
 </head>
 <body>
-  <!-- Battery / Urgent Alert Banner -->
-  <div id="batteryBanner" class="alert-banner" role="alert"></div>
 
-  <!-- Header -->
-  <header>
-    <div class="header-top">
-      <div class="brand">
-        <span>✈️ SiTa</span>
-        <span class="ver-pill">v1.7.0</span>
-        <span id="pomoHeaderPill" class="badge" style="display:none;">🍅 25:00</span>
-      </div>
-      <div class="toolbar no-print">
-        <button type="button" class="btn btn-sm btn-warn" id="seniorToggleBtn" onclick="toggleSeniorMode()">👵 Senior Mode</button>
-        <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
-        <button type="button" class="btn btn-sm" onclick="cycleScale()">🔍 <span id="scaleLabel">A</span></button>
-        <button type="button" class="btn btn-sm" id="voiceBtn" onclick="toggleVoice()">🔊 Voice On</button>
-        <button type="button" class="btn btn-sm" id="batteryBtn" onclick="openModal('batteryModal')">🔋 <span id="batLabel">Battery</span></button>
-        <button type="button" class="btn btn-sm" id="navBtn" onclick="openModal('navModal')">🗺️ Nav On</button>
-        <button type="button" class="btn btn-sm btn-danger" onclick="openModal('iceModal')">🆘 ICE</button>
-        <button type="button" class="btn btn-sm" onclick="openModal('syncModal')">📲 Sync / QR</button>
-        <button type="button" class="btn btn-sm btn-primary" onclick="openModal('howToModal')">❓ How-To</button>
-        <button type="button" class="btn btn-sm btn-success" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
-      </div>
+  <!-- TOP EYE-COMFORT HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <span>🌟 SiTa</span>
+      <span class="ver-pill">v1.7.0</span>
+      <span id="pomoHeaderPill" class="badge" style="display:none;">🍅 25:00</span>
     </div>
-
-    <!-- Standard 4-Tab Nav (Hidden in Senior Mode) -->
-    <nav id="standardNav" class="nav-tabs no-print" aria-label="Main Sections">
-      <button type="button" class="tab-btn active" data-tab="today" onclick="switchTab('today')">✅ Today</button>
-      <button type="button" class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">📅 Calendar</button>
-      <button type="button" class="tab-btn" data-tab="clock" onclick="switchTab('clock')">⏰ Clock</button>
-      <button type="button" class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Notes</button>
-    </nav>
+    <div class="toolbar">
+      <button type="button" class="btn btn-sm" id="seniorToggleBtn" onclick="toggleSeniorMode()">👴 Grandparent Mode</button>
+      <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+      <button type="button" class="btn btn-sm" onclick="cycleScale()">🔍 <span id="scaleLabel">A</span></button>
+      <button type="button" class="btn btn-sm" id="voiceToggleBtn" onclick="toggleVoiceAloud()">🔊 Voice On</button>
+      <button type="button" class="btn btn-sm" id="batteryToggleBtn" onclick="toggleBatteryWatch()">🔋 Battery On</button>
+      <button type="button" class="btn btn-sm" id="navToggleBtn" onclick="toggleNavAssist()">🗺️ Nav On</button>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openModal('howToModal')">❓ How-To</button>
+      <button type="button" class="btn btn-sm" id="installBtn" style="display:none;" onclick="triggerInstall()">📲 Install</button>
+    </div>
   </header>
 
   <main class="container">
-    <!-- =========================================================
-         GRANDPARENT / SENIOR AI-READY MODE VIEW (sita_senior_mode_v1)
-         ========================================================= -->
-    <section id="seniorView" style="display:none;" aria-label="Grandparent Easy Mode">
-      <div class="card" style="border-color: var(--primary);">
-        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-          <h2>👵 Easy Grandparent View</h2>
-          <button type="button" class="btn btn-sm" id="lockLayoutBtn" onclick="toggleLayoutLock()">🔓 Unlocked</button>
-        </div>
-        <p style="color: var(--muted); margin-bottom: 12px;">Big buttons, slow clear voice replies, and one-tap help—no typing needed.</p>
-        <div class="grid-2">
-          <button type="button" class="btn btn-primary btn-senior-hero" onclick="startAskSiTa()">🎙️ Talk to SiTa (Ask Anything)</button>
-          <button type="button" class="btn btn-success btn-senior-hero" onclick="openScanOrderModal(true)">📸 Read This For Me (Camera)</button>
-        </div>
-        <div id="askSiTaReply" class="card" style="display:none; margin-top: 12px; background: var(--surface-alt);"></div>
-      </div>
+    <!-- LIVE ALERT / BATTERY / SHARE BANNER -->
+    <div id="alertBanner" class="alert-banner" role="alert">
+      <span id="alertBannerText">Notice</span>
+      <button type="button" class="btn btn-sm" onclick="hideBanner()">OK</button>
+    </div>
 
-      <!-- 3 Core Giant Cards -->
-      <div class="grid-3">
-        <div class="card">
-          <h3>💊 1. My Medicines</h3>
-          <div id="seniorMedsList"></div>
-          <button type="button" class="btn btn-success btn-senior-hero" style="margin-top: 10px;" onclick="sendImOkayCheckIn()">💚 Send "I Took My Meds / I'm Good"</button>
-        </div>
-
-        <div class="card">
-          <h3>📅 2. Today's Schedule</h3>
-          <div id="seniorScheduleList"></div>
-          <button type="button" class="btn btn-primary btn-senior-hero" style="margin-top: 10px;" onclick="readSeniorDayAloud()">🔊 Read My Day Aloud</button>
-        </div>
-
-        <div class="card">
-          <h3>📞 3. Call Family / Help</h3>
-          <div id="seniorFamilyList"></div>
-          <button type="button" class="btn btn-danger btn-senior-hero" style="margin-top: 10px;" onclick="openModal('iceModal')">🆘 Show Medical &amp; ICE Card</button>
-        </div>
-      </div>
-
-      <!-- Anti-Scam Checker ("Is This Safe?") -->
-      <div class="card">
-        <h3>🛡️ Is This Message Safe? (Anti-Scam Checker)</h3>
-        <p style="color: var(--muted); margin-bottom: 8px;">Paste any text message or email that asks for money, gift cards, Medicare, or bank passwords.</p>
-        <textarea id="scamInput" rows="3" placeholder="Paste suspicious text or email here..."></textarea>
-        <div class="row" style="margin-top: 10px;">
-          <button type="button" class="btn btn-warn btn-senior-hero" onclick="checkIfScam()">🛡️ Check If Safe (Private &amp; Offline)</button>
-        </div>
-        <div id="scamResult" class="card" style="display:none; margin-top: 12px;"></div>
-      </div>
+    <!-- 5 SWISS ARMY KNIFE BLADES STRIP -->
+    <section class="blade-bar" aria-label="Swiss Army Knife Tools">
+      <button type="button" class="btn btn-sm btn-primary" onclick="openModal('syncModal')">📲 QR / Link Sync</button>
+      <button type="button" class="btn btn-sm btn-info" onclick="openModal('rxModal')">💊 Scan Rx Order</button>
+      <button type="button" class="btn btn-sm" onclick="pasteClipboardToTask()">📋 Paste Clipboard</button>
+      <button type="button" class="btn btn-sm" id="wakeBtn" onclick="toggleWakeLock()">☀️ Keep Awake</button>
+      <button type="button" class="btn btn-sm" onclick="openBedsideDim()">🌑 Bedside Dim</button>
+      <button type="button" class="btn btn-sm" id="handsFreeBtn" onclick="toggleHandsFree()">🎧 Hands-Free</button>
+      <button type="button" class="btn btn-sm btn-danger" onclick="openModal('iceModal')">🆘 ICE Card</button>
+      <button type="button" class="btn btn-sm" onclick="openModal('toolsDrawerModal')">🧰 Contacts &amp; Battery</button>
     </section>
 
-    <!-- =========================================================
-         STANDARD SWISS ARMY KNIFE VIEWS (v1.7.0)
-         ========================================================= -->
-    <div id="standardViews">
+    <!-- ========================================================= -->
+    <!-- STANDARD 4-TAB GRADE-1 WORKSPACE                          -->
+    <!-- ========================================================= -->
+    <div id="standardView">
+
       <!-- TAB 1: TODAY -->
       <section id="tab-today">
-        <div class="card no-print">
-          <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-            <h2>➕ Add Task, Medicine or Meeting</h2>
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h2 style="margin:0;">✅ Today's Tasks &amp; Medicines</h2>
             <div class="row">
-              <button type="button" class="btn btn-sm" onclick="startTaskVoice()">🎤 Speak</button>
-              <button type="button" class="btn btn-sm" id="handsFreeBtn" onclick="toggleHandsFree()">🎧 Hands-Free Off</button>
-              <button type="button" class="btn btn-sm" onclick="pasteClipboardToTask()">📋 Paste</button>
-              <button type="button" class="btn btn-sm btn-success" onclick="openScanOrderModal(false)">💊 Scan Order</button>
+              <button type="button" class="btn btn-sm" onclick="openModal('doseLogModal')">📋 Dose Log</button>
+              <button type="button" class="btn btn-sm" onclick="window.print()">🖨️ Print</button>
             </div>
           </div>
 
-          <input type="text" id="taskInput" placeholder="e.g. Dentist Room 304 tomorrow at 2pm, or Take Metformin every day at 8am" />
-
-          <div class="grid-3" style="margin-top: 10px;">
-            <div>
-              <label for="taskDate"><strong>Date</strong></label>
-              <input type="date" id="taskDate" />
-            </div>
-            <div>
-              <label for="taskTime"><strong>Alarm Time</strong></label>
-              <input type="time" id="taskTime" />
-            </div>
-            <div>
-              <label for="taskRepeat"><strong>Repeat</strong></label>
-              <select id="taskRepeat">
-                <option value="none">Once</option>
-                <option value="daily">Every Day</option>
-                <option value="weekly">Every Week</option>
-                <option value="monthly">Every Month</option>
-              </select>
-            </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="taskInput" placeholder="Type or speak: e.g. Take heart pill every day at 8am or Meeting Room 304 tomorrow 2pm" />
           </div>
 
-          <div class="grid-2" style="margin-top: 10px;">
-            <div>
-              <label for="taskLocation"><strong>Room / Floor or Address (Maps/Sat)</strong></label>
-              <input type="text" id="taskLocation" placeholder="e.g. 3rd Floor Room 304 or 123 Main St" />
-            </div>
-            <div>
-              <label for="taskContactSelect"><strong>Or Pick Saved Place / Contact</strong></label>
-              <select id="taskContactSelect" onchange="applyContactLocation()">
-                <option value="">-- Select Saved Contact / Place --</option>
-              </select>
-            </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input type="date" id="taskDate" aria-label="Task Date" />
+            <input type="time" id="taskTime" aria-label="Reminder Time" />
+            <select id="taskRepeat" aria-label="Repeat Schedule">
+              <option value="none">🔁 Once</option>
+              <option value="daily">🔁 Every Day</option>
+              <option value="weekly">🔁 Every Week</option>
+              <option value="monthly">🔁 Every Month</option>
+            </select>
+            <input type="text" id="taskLocation" placeholder="🚪 Floor/Room or Street Address (optional)" />
           </div>
 
-          <div class="row" style="margin-top: 12px;">
-            <button type="button" class="btn btn-primary" onclick="addTaskFromForm()">➕ Save Task</button>
-            <button type="button" class="btn btn-sm" onclick="quickMedPreset('Morning Medicine', '08:00')">💊 + Morning Meds (8:00 AM)</button>
-            <button type="button" class="btn btn-sm" onclick="quickMedPreset('Evening Medicine', '20:00')">💊 + Evening Meds (8:00 PM)</button>
-            <button type="button" class="btn btn-sm" onclick="window.print()">🖨️ Print</button>
+          <div class="row">
+            <button type="button" class="btn btn-primary" onclick="addTaskFromForm()">➕ Add Task</button>
+            <button type="button" class="btn" id="speakTaskBtn" onclick="dictateToInput('taskInput')">🎤 Speak</button>
+            <button type="button" class="btn" onclick="quickFillMed('Morning Medicine', '08:00')">💊 + Morning Meds (8 AM)</button>
+            <button type="button" class="btn" onclick="quickFillMed('Evening Medicine', '20:00')">💊 + Evening Meds (8 PM)</button>
           </div>
         </div>
 
-        <!-- Task List -->
-        <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <h2>✅ Active Tasks &amp; Routines (<span id="activeCount">0</span>)</h2>
-            <button type="button" class="btn btn-sm" onclick="readAllTasksAloud()">🔊 Read All</button>
-          </div>
-          <div id="taskList" style="margin-top: 10px;"></div>
-        </div>
-
-        <!-- Medicine Dose History Log -->
-        <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <h3>💊 Medicine &amp; Routine Dose Log (<span id="doseCount">0</span>)</h3>
-            <button type="button" class="btn btn-sm" onclick="clearDoseLog()">🗑️ Clear Log</button>
-          </div>
-          <div id="doseLogList" style="margin-top: 8px; max-height: 220px; overflow-y: auto;"></div>
-        </div>
+        <div id="taskListContainer"></div>
       </section>
 
       <!-- TAB 2: INFINITE CALENDAR -->
       <section id="tab-calendar" style="display:none;">
         <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <h2>📅 Infinite Calendar</h2>
-            <div class="row">
-              <button type="button" class="btn btn-sm" onclick="shiftMonth(-1)">◀ Prev</button>
-              <input type="number" id="calYearInput" style="width: 110px;" onchange="jumpCalendarYear()" aria-label="Year" />
-              <button type="button" class="btn btn-sm" onclick="shiftMonth(1)">Next ▶</button>
-            </div>
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <button type="button" class="btn btn-sm" onclick="shiftMonth(-1)">◀ Prev</button>
+            <strong id="calMonthTitle" style="font-size:1.15em;">Month Year</strong>
+            <button type="button" class="btn btn-sm" onclick="shiftMonth(1)">Next ▶</button>
           </div>
-          <h3 id="calMonthLabel" style="margin-top: 8px;"></h3>
+          <div class="row" style="margin-bottom:10px;">
+            <input type="number" id="jumpYearInput" min="1" max="99999" placeholder="Jump to any Year (1–99999)" style="max-width:240px;" />
+            <button type="button" class="btn btn-sm btn-primary" onclick="jumpToYear()">Go to Year</button>
+            <button type="button" class="btn btn-sm" onclick="jumpToToday()">Today</button>
+          </div>
+          <div class="cal-grid" style="margin-bottom:6px; font-weight:800;">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
           <div id="calGrid" class="cal-grid"></div>
-          <div id="calDayAgenda" style="margin-top: 14px;"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: CLOCK, POMODORO & BEDSIDE DIM -->
-      <section id="tab-clock" style="display:none;">
-        <div class="card" style="text-align: center;">
-          <div id="liveClockDisplay" style="font-size: 2.6rem; font-weight: 900; letter-spacing: 1px;">00:00:00</div>
-          <div id="liveDateDisplay" style="color: var(--muted); font-weight: 700; margin-bottom: 12px;"></div>
-          <div class="row" style="justify-content: center;">
-            <button type="button" class="btn btn-sm" onclick="toggleClockFormat()">🕒 12h / 24h</button>
-            <button type="button" class="btn btn-sm" id="wakeLockBtn" onclick="toggleWakeLock()">☀️ Wake Lock Off</button>
-            <button type="button" class="btn btn-sm btn-primary" onclick="enterBedsideDim()">🌑 Bedside Dim Mode</button>
-          </div>
         </div>
 
-        <!-- Pomodoro Focus Timer -->
         <div class="card">
-          <div class="row" style="justify-content: space-between;">
-            <h2>🍅 Pomodoro Focus Timer</h2>
-            <span class="badge">Completed Today: <strong id="pomoTodayCount">0</strong></span>
-          </div>
-          <div id="pomoTimerDisplay" style="font-size: 2.4rem; font-weight: 900; text-align: center; margin: 10px 0;">25:00</div>
-          <div class="row" style="justify-content: center;">
-            <button type="button" class="btn btn-primary" onclick="startPomodoro(25)">🍅 25m Focus</button>
-            <button type="button" class="btn btn-success" onclick="startPomodoro(5)">☕ 5m Break</button>
-            <button type="button" class="btn" onclick="startPomodoro(15)">🌿 15m Long</button>
-            <button type="button" class="btn btn-danger" onclick="stopPomodoro()">⏹ Stop</button>
-          </div>
+          <h3 style="margin-top:0;">📅 Selected Day: <span id="selectedDateLabel"></span></h3>
+          <div id="calDayAgenda"></div>
         </div>
       </section>
 
-      <!-- TAB 4: STICKY NOTES -->
-      <section id="tab-notes" style="display:none;">
-        <div class="card no-print">
-          <div class="row" style="justify-content: space-between;">
-            <h2>📝 Sticky Notepad</h2>
-            <button type="button" class="btn btn-sm" onclick="startNoteVoice()">🎤 Dictate Note</button>
+      <!-- TAB 3: CLOCK, ALARMS & POMODORO -->
+      <section id="tab-clock" style="display:none;">
+        <div class="card" style="text-align:center;">
+          <div id="liveClockDisplay" style="font-size:2.4em; font-weight:800;">00:00:00</div>
+          <div id="liveDateDisplay" class="muted" style="margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-sm" onclick="toggleClockFormat()">🔄 Switch 12h / 24h</button>
+        </div>
+
+        <!-- POMODORO FOCUS TIMER -->
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h3 style="margin:0;">🍅 Pomodoro Focus Timer</h3>
+            <span class="badge">Completed Today: <strong id="pomoCountBadge">0</strong></span>
           </div>
-          <textarea id="noteInput" rows="3" placeholder="Write or dictate a quick note..." style="margin-top: 8px;"></textarea>
-          <div class="row" style="margin-top: 10px;">
-            <select id="noteColor" style="width: auto;">
-              <option value="note-yellow">🟡 Sunny Yellow</option>
-              <option value="note-green">🟢 Mint Green</option>
-              <option value="note-blue">🔵 Sky Blue</option>
-              <option value="note-pink">🌸 Rose Pink</option>
-            </select>
-            <button type="button" class="btn btn-primary" onclick="addStickyNote()">📌 Pin Note</button>
+          <div id="pomoTimerDisplay" style="font-size:2.2em; font-weight:800; text-align:center; margin:10px 0;">25:00</div>
+          <div class="row" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" onclick="startPomodoro(25)">🍅 25m Focus</button>
+            <button type="button" class="btn" onclick="startPomodoro(5)">☕ 5m Break</button>
+            <button type="button" class="btn" onclick="startPomodoro(15)">🌿 15m Long</button>
+            <button type="button" class="btn btn-danger" onclick="stopPomodoro()">⏹️ Stop</button>
           </div>
         </div>
-        <div id="notesWall" class="grid-2"></div>
+
+        <!-- REMINDER ALARMS -->
+        <div class="card">
+          <h3 style="margin-top:0;">⏰ Schedule Reminder Alarm</h3>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input type="text" id="alarmLabelInput" placeholder="Alarm label (e.g. Blood Pressure Pill)" />
+            <input type="date" id="alarmDateInput" />
+            <input type="time" id="alarmTimeInput" />
+            <select id="alarmRepeatInput">
+              <option value="none">🔁 Once</option>
+              <option value="daily">🔁 Every Day</option>
+              <option value="weekly">🔁 Every Week</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addAlarmFromForm()">⏰ Set Alarm</button>
+          <div id="alarmListContainer" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: STICKY NOTEPAD -->
+      <section id="tab-notes" style="display:none;">
+        <div class="card">
+          <h3 style="margin-top:0;">📝 Sticky Notepad</h3>
+          <textarea id="noteTextInput" placeholder="Write or speak a sticky note reminder..."></textarea>
+          <div class="grid-2" style="margin:8px 0;">
+            <select id="noteColorInput">
+              <option value="yellow">🟡 Sunny Yellow</option>
+              <option value="green">🟢 Mint Green</option>
+              <option value="blue">🔵 Sky Blue</option>
+              <option value="pink">🌸 Rose Pink</option>
+            </select>
+            <input type="date" id="noteDateInput" title="Optional Calendar Date" />
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary" onclick="addNoteFromForm()">📌 Pin Sticky Note</button>
+            <button type="button" class="btn" onclick="dictateToInput('noteTextInput')">🎤 Speak Note</button>
+          </div>
+        </div>
+        <div id="notesGrid" class="grid-2"></div>
       </section>
     </div>
+
+    <!-- ========================================================= -->
+    <!-- GRANDPARENT AI-READY MODE (XL 22px+ | 64px BUTTONS)       -->
+    <!-- ========================================================= -->
+    <section id="seniorView" aria-label="Grandparent AI-Ready Mode">
+      <div class="card" style="border-color:var(--accent);">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h2 style="margin:0;">👋 Hello! Here is Your Easy Helper</h2>
+          <button type="button" class="btn btn-sm" id="lockLayoutBtn" onclick="toggleSeniorLock()">🔓 Layout Unlocked</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary senior-big-btn" onclick="seniorShowPanel('meds')">💊 My Medicines</button>
+          <button type="button" class="btn btn-info senior-big-btn" onclick="seniorShowPanel('schedule')">📅 Today's Schedule</button>
+          <button type="button" class="btn btn-danger senior-big-btn" onclick="openModal('iceModal')">📞 Call Family / Help</button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <button type="button" class="btn senior-big-btn" onclick="seniorAskSiTa()">🗣️ Ask SiTa</button>
+          <button type="button" class="btn senior-big-btn" onclick="openModal('rxModal')">🔍 Read This For Me</button>
+          <button type="button" class="btn btn-warn senior-big-btn" onclick="openModal('scamModal')">🛡️ Is This Safe?</button>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-primary" onclick="seniorCheckIn()">💚 I Took My Meds / I'm Good</button>
+          <button type="button" class="btn" onclick="openModal('syncModal')">📲 Family Setup QR</button>
+        </div>
+      </div>
+
+      <div id="seniorPanelOutput" class="card"></div>
+    </section>
   </main>
 
-  <!-- Undo Last Tap Toast -->
-  <div id="undoToast" role="status">
-    <span id="undoMsg">Action completed.</span>
-    <button type="button" class="btn btn-sm btn-warn" onclick="performUndo()">↩️ Undo</button>
+  <!-- BOTTOM GRADE-1 NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main Tabs">
+    <button type="button" class="btn nav-btn active" id="nav-today" onclick="switchTab('today')">✅ Today</button>
+    <button type="button" class="btn nav-btn" id="nav-calendar" onclick="switchTab('calendar')">📅 Calendar</button>
+    <button type="button" class="btn nav-btn" id="nav-clock" onclick="switchTab('clock')">⏰ Clock</button>
+    <button type="button" class="btn nav-btn" id="nav-notes" onclick="switchTab('notes')">📝 Notes</button>
+  </nav>
+
+  <!-- 10-SECOND UNDO LAST TAP BANNER -->
+  <div id="undoBanner">
+    <span id="undoText">Action completed.</span>
+    <button type="button" class="btn btn-sm btn-primary" onclick="triggerUndo()">↩️ Undo Last Tap</button>
   </div>
 
-  <!-- OLED Bedside Dim Overlay -->
-  <div id="bedsideOverlay" onclick="exitBedsideDim()">
-    <div id="bedsideClock" style="font-size: 4rem; font-weight: 900;">00:00</div>
-    <p style="margin-top: 12px; font-size: 1.1rem;">🌙 OLED Night Watch Active • Tap anywhere to wake</p>
+  <!-- BEDSIDE OLED DIM OVERLAY -->
+  <div id="bedsideOverlay" onclick="closeBedsideDim()">
+    <div id="bedsideClock">00:00</div>
+    <p id="bedsideNextMed" style="font-size:1.3em;">Screen dimmed for night comfort. Tap anywhere to wake.</p>
   </div>
 
-  <!-- =========================================================
-       MODALS (QR SYNC, SCAN ORDER OCR, ICE CARD, BATTERY, NAV, HOW-TO, ALARM)
-       ========================================================= -->
-
-  <!-- 1. QR & Cross-Device Sync + Save-Anywhere Modal -->
+  <!-- MODAL: QR & LINK CROSS-DEVICE SYNC -->
   <div id="syncModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h2>📲 QR Code &amp; Cross-Device Sync</h2>
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">📲 QR Code &amp; Link Cross-Device Sync</h3>
         <button type="button" class="btn btn-sm" onclick="closeModal('syncModal')">✖ Close</button>
       </div>
-      <p style="margin-bottom: 10px;">Scan this QR code with your phone/tablet camera (or copy the private link) to transfer tasks, medicines, notes, and contacts—zero cloud servers.</p>
-      <div style="text-align: center; margin: 12px 0;">
-        <canvas id="qrCanvas" width="220" height="220" style="border: 4px solid #fff; border-radius: 10px; background: #fff;"></canvas>
+      <p class="muted">Scan this QR code with your phone camera (or copy the link) to transfer tasks, medicines, alarms, and contacts with zero cloud servers.</p>
+      <div style="text-align:center; margin:12px 0;">
+        <canvas id="qrCanvas" style="background:#ffffff; padding:10px; border-radius:12px;"></canvas>
       </div>
-      <div class="row" style="justify-content: center; margin-bottom: 12px;">
-        <button type="button" class="btn btn-primary" onclick="generateSyncPayload(false)">🔄 Standard Sync QR</button>
-        <button type="button" class="btn btn-warn" onclick="generateSyncPayload(true)">👵 Export Grandparent Setup QR</button>
-        <button type="button" class="btn btn-success" onclick="startQrScanner()">📷 Scan QR Camera</button>
+      <input type="text" id="syncUrlOutput" readonly style="margin-bottom:8px;" />
+      <div class="row" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" onclick="copySyncLink()">📋 Copy Sync Link</button>
+        <button type="button" class="btn btn-info" onclick="startQrCameraScan()">📷 Scan QR With Camera</button>
+        <button type="button" class="btn" onclick="exportWorkspaceFile()">💾 Save Backup File</button>
       </div>
-      <div id="qrScannerBox" style="display:none; text-align:center; margin-bottom:12px;">
-        <video id="qrVideo" playsinline style="width:100%; max-width:320px; border-radius:10px; border:2px solid var(--primary);"></video>
-        <div style="margin-top:6px;"><button type="button" class="btn btn-sm btn-danger" onclick="stopQrScanner()">⏹ Stop Camera</button></div>
-      </div>
-      <input type="text" id="syncLinkOutput" readonly style="margin-bottom: 8px;" />
-      <div class="row">
-        <button type="button" class="btn btn-sm" onclick="copySyncLink()">📋 Copy Sync Link</button>
-        <button type="button" class="btn btn-sm" onclick="saveWorkspaceToFile()">💾 Save-Anywhere JSON</button>
-      </div>
+      <video id="qrVideo" playsinline style="display:none; width:100%; max-height:240px; border-radius:12px; border:2px solid var(--accent);"></video>
     </div>
   </div>
 
-  <!-- 2. Prescription / Doctor's Order Scanner & "Read This For Me" OCR Modal -->
-  <div id="scanOrderModal" class="modal-backdrop">
+  <!-- MODAL: CAMERA PRESCRIPTION / DOCTOR'S ORDER SCANNER -->
+  <div id="rxModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h2 id="scanModalTitle">💊 Scan Prescription / Doctor's Order</h2>
-        <button type="button" class="btn btn-sm" onclick="closeModal('scanOrderModal')">✖ Close</button>
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">💊 Prescription &amp; Letter Reader (OCR)</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('rxModal')">✖ Close</button>
       </div>
-      <p style="margin-bottom: 10px;">Take a clear photo of a medicine bottle label, discharge paper, or letter. SiTa reads it locally on your device.</p>
-      <input type="file" id="ocrImageInput" accept="image/*" capture="environment" onchange="processOcrImage(event)" />
-      <div id="ocrStatus" style="margin: 10px 0; font-weight: 700; color: var(--primary);"></div>
-      <label for="ocrExtractedText"><strong>Extracted Text (Verify Before Saving):</strong></label>
-      <textarea id="ocrExtractedText" rows="4" placeholder="Scanned text will appear here—or paste text directly to parse..."></textarea>
-      <div class="row" style="margin-top: 10px;">
-        <button type="button" class="btn btn-primary" onclick="readOcrAloud()">🔊 Read Aloud Slowly</button>
-        <button type="button" class="btn btn-success" onclick="convertOcrToTask()">✅ Verify &amp; Add to Schedule</button>
+      <p class="muted">Snap a photo of a pill bottle, discharge instruction, or printed letter. SiTa reads it aloud and lets you verify before saving.</p>
+      <input type="file" id="rxImageInput" accept="image/*" capture="environment" onchange="processRxImage(event)" style="margin-bottom:10px;" />
+      <div id="rxStatus" class="muted" style="margin-bottom:8px;">Ready for photo.</div>
+      <textarea id="rxExtractedText" placeholder="Extracted text will appear here for your review..."></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button type="button" class="btn" onclick="speakText(document.getElementById('rxExtractedText').value, 0.85)">🔊 Read Aloud</button>
+        <button type="button" class="btn btn-primary" onclick="confirmRxToTask()">✅ Verify &amp; Add to Schedule</button>
       </div>
     </div>
   </div>
 
-  <!-- 3. Emergency & Doctor ICE Card Modal -->
+  <!-- MODAL: EMERGENCY & DOCTOR ICE CARD -->
   <div id="iceModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h2>🆘 Emergency &amp; Doctor ICE Card</h2>
+    <div class="modal-box" style="border-color:var(--danger);">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">🆘 Emergency &amp; Doctor ICE Card</h3>
         <button type="button" class="btn btn-sm" onclick="closeModal('iceModal')">✖ Close</button>
       </div>
-      <div class="grid-2">
-        <div>
-          <label><strong>Full Name</strong></label>
-          <input type="text" id="iceName" placeholder="e.g. Maria Santos" />
-        </div>
-        <div>
-          <label><strong>Blood Type &amp; Allergies</strong></label>
-          <input type="text" id="iceAllergies" placeholder="e.g. O+ | No Penicillin" />
-        </div>
-        <div>
-          <label><strong>Primary Family Contact Phone</strong></label>
-          <input type="tel" id="iceFamilyPhone" placeholder="e.g. +1-555-0199" />
-        </div>
-        <div>
-          <label><strong>Doctor / Clinic Phone</strong></label>
-          <input type="tel" id="iceDoctorPhone" placeholder="e.g. +1-555-0144" />
-        </div>
+      <div class="grid-2" style="margin:10px 0;">
+        <input type="text" id="iceName" placeholder="Your Full Name" />
+        <input type="text" id="iceBloodAllergy" placeholder="Allergies / Blood Type / Notes" />
+        <input type="text" id="iceFamilyName" placeholder="Family Contact Name" />
+        <input type="tel" id="iceFamilyPhone" placeholder="Family Phone Number" />
+        <input type="text" id="iceDoctorName" placeholder="Doctor / Clinic Name" />
+        <input type="tel" id="iceDoctorPhone" placeholder="Doctor Phone Number" />
       </div>
-      <div class="row" style="margin-top: 12px;">
-        <button type="button" class="btn btn-primary" onclick="saveIceProfile()">💾 Save ICE Card</button>
-        <a id="callFamilyLink" href="tel:" class="btn btn-success">📞 Call Family</a>
-        <a id="callDoctorLink" href="tel:" class="btn btn-warn">🩺 Call Doctor</a>
+      <div class="row" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" onclick="saveIceCard()">💾 Save ICE Info</button>
+        <a id="callFamilyBtn" href="tel:" class="btn btn-danger">📞 Call Family</a>
+        <a id="callDoctorBtn" href="tel:" class="btn btn-info">🩺 Call Doctor</a>
       </div>
-      <div class="card" style="margin-top: 12px; background: var(--surface-alt);">
-        <strong>Active Medicines Pulled from Schedule:</strong>
-        <div id="iceMedsSummary" style="margin-top: 6px;"></div>
+      <div class="card" style="margin:0;">
+        <strong>💊 Active Medicines &amp; Recent Doses:</strong>
+        <div id="iceMedsList" class="muted" style="margin-top:6px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- 4. Battery Watchdog Modal -->
-  <div id="batteryModal" class="modal-backdrop">
+  <!-- MODAL: ANTI-SCAM CHECKER ("IS THIS SAFE?") -->
+  <div id="scamModal" class="modal-backdrop">
+    <div class="modal-box" style="border-color:var(--warn);">
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">🛡️ Is This Message Safe? (Anti-Scam Check)</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('scamModal')">✖ Close</button>
+      </div>
+      <p class="muted">Paste a suspicious text message, email, or caller claim below.</p>
+      <textarea id="scamInput" placeholder="Paste text message or email here..."></textarea>
+      <div class="row" style="margin:8px 0;">
+        <button type="button" class="btn btn-warn" onclick="checkMessageSafety()">🔍 Check Safety</button>
+        <button type="button" class="btn" onclick="pasteToScam()">📋 Paste From Clipboard</button>
+      </div>
+      <div id="scamResult" class="card" style="margin:0; font-weight:700;">Waiting for message...</div>
+    </div>
+  </div>
+
+  <!-- MODAL: MEDICINE DOSE HISTORY LOG -->
+  <div id="doseLogModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h2>🔋 Smart Battery Watchdog (30% → 10%)</h2>
-        <button type="button" class="btn btn-sm" onclick="closeModal('batteryModal')">✖ Close</button>
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">📋 Medicine &amp; Routine Dose Log</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('doseLogModal')">✖ Close</button>
       </div>
-      <p id="batteryStatusDetail" style="margin-bottom: 12px;">Checking battery status...</p>
-      <div class="row">
-        <button type="button" class="btn btn-primary" id="batteryToggleBtn" onclick="toggleBatteryWatch()">🔋 Watchdog On</button>
-        <button type="button" class="btn btn-warn" onclick="triggerBatteryAlert(30)">🧪 Test 30% Alert</button>
-        <button type="button" class="btn btn-danger" onclick="triggerBatteryAlert(10)">🔔 Test 10% Chime</button>
-      </div>
+      <div id="doseLogList" style="margin:10px 0; max-height:300px; overflow-y:auto;"></div>
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print Doctor Summary</button>
     </div>
   </div>
 
-  <!-- 5. Room/Floor & Maps/Satellite Contact Navigator Modal -->
-  <div id="navModal" class="modal-backdrop">
+  <!-- MODAL: CONTACTS & BATTERY WATCHDOG DRAWER -->
+  <div id="toolsDrawerModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h2>🗺️ Room, Floor &amp; Address Contact Book</h2>
-        <button type="button" class="btn btn-sm" onclick="closeModal('navModal')">✖ Close</button>
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">🧰 Battery Watchdog &amp; Address Contacts</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('toolsDrawerModal')">✖ Close</button>
       </div>
-      <div class="row" style="margin-bottom: 10px;">
-        <button type="button" class="btn btn-primary" id="navToggleBtn" onclick="toggleNavAssist()">🗺️ Navigator On</button>
-        <label class="btn btn-sm" style="cursor:pointer;">
-          📇 Import .vcf Contacts
-          <input type="file" accept=".vcf,text/vcard" style="display:none;" onchange="importVcfFile(event)" />
-        </label>
+      <div class="card" style="margin-top:10px;">
+        <strong>🔋 Mobile Battery Watchdog (30% → 10% Chime):</strong>
+        <p id="batteryStatusText" class="muted">Checking device battery...</p>
+        <div class="row">
+          <button type="button" class="btn btn-sm" onclick="simulateBattery(30)">🧪 Test 30% Notice</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="simulateBattery(10)">🔔 Test 10% Chime</button>
+        </div>
       </div>
-      <div class="grid-3" style="margin-bottom: 10px;">
-        <input type="text" id="contactNameInput" placeholder="Name (e.g. Dr. Reyes / Family)" />
-        <input type="text" id="contactAddrInput" placeholder="Room/Floor or Street Address" />
-        <input type="tel" id="contactPhoneInput" placeholder="Phone (optional)" />
+      <div class="card" style="margin-bottom:0;">
+        <strong>📇 Saved Places &amp; Contacts (<code>.vcf</code> supported):</strong>
+        <div class="grid-2" style="margin:8px 0;">
+          <input type="text" id="contactNameInput" placeholder="Contact or Clinic Name" />
+          <input type="text" id="contactAddrInput" placeholder="Street Address or Floor/Room" />
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="addContact()">➕ Save Place</button>
+          <label class="btn btn-sm" style="cursor:pointer;">📂 Import .vcf <input type="file" accept=".vcf" onchange="importVcf(event)" style="display:none;" /></label>
+        </div>
+        <div id="contactsList"></div>
       </div>
-      <button type="button" class="btn btn-success" onclick="addSavedContact()">➕ Save Contact / Place</button>
-      <div id="contactsList" style="margin-top: 12px; max-height: 240px; overflow-y: auto;"></div>
     </div>
   </div>
 
-  <!-- 6. How-To Quick Instructions Modal -->
+  <!-- MODAL: LARGE-PRINT HOW-TO GUIDE -->
   <div id="howToModal" class="modal-backdrop">
     <div class="modal-box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-        <h2>❓ SiTa v1.7.0 Quick Guide</h2>
+      <div class="row" style="justify-content:space-between;">
+        <h3 style="margin:0;">❓ SiTa v1.7.0 Quick Guide</h3>
         <button type="button" class="btn btn-sm" onclick="closeModal('howToModal')">✖ Close</button>
       </div>
-      <ul style="padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
-        <li><strong>👵 Grandparent / Senior Mode:</strong> Tap <em>Senior Mode</em> in the top bar for XL buttons, 3 simple cards, slow spoken answers, <em>Read This For Me</em> camera reader, and <em>Is This Safe?</em> scam protection.</li>
-        <li><strong>📲 QR Sync &amp; Caregiver Setup:</strong> Tap <em>Sync / QR</em> to flash a QR code from your computer to your phone or grandparent's tablet—zero accounts needed.</li>
-        <li><strong>💊 Scan Doctor's Order:</strong> Tap <em>Scan Order</em> to snap a pill bottle or discharge sheet, verify the text, and add alarms automatically.</li>
-        <li><strong>🔋 Battery &amp; Maps Guard:</strong> Watches unplugged battery from 30% down to a 10% chime, and opens 1-tap Google Maps or Satellite views for saved addresses.</li>
-        <li><strong>📲 Install Offline:</strong> Tap <em>Install</em> (Android/Desktop) or <em>Share → Add to Home Screen</em> (iPhone/iPad).</li>
-      </ul>
+      <ol style="padding-left:20px;">
+        <li><strong>Eye Comfort &amp; Grandparent Mode:</strong> Tap <em>Light/Dark</em>, <em>A / A+ / A++</em>, or <em>👴 Grandparent Mode</em> anytime for XL 22px+ buttons and spoken helpers.</li>
+        <li><strong>Smart Task &amp; Medicine Entry:</strong> Type or tap <em>🎤 Speak</em> (e.g., <em>"Take heart pill every day at 8am"</em>) or use <em>💊 Scan Rx Order</em> to photograph a prescription label.</li>
+        <li><strong>Cross-Device QR Sync:</strong> Tap <em>📲 QR / Link Sync</em> to scan your schedule from desktop to phone in 1 second with zero cloud accounts.</li>
+        <li><strong>Battery &amp; Room/Maps Guard:</strong> Toggle <em>🔋 Battery On</em> (alerts from 30% down to a 10% chime) and <em>🗺️ Nav On</em> for floor/room reminders and 1-tap Maps/Satellite links.</li>
+      </ol>
     </div>
   </div>
 
-  <!-- 7. Ringing Alarm Modal -->
-  <div id="alarmModal" class="modal-backdrop">
-    <div class="modal-box" style="border-color: var(--danger); text-align: center;">
-      <h2 style="font-size: 1.6rem; color: var(--danger);">⏰ Reminder Alert!</h2>
-      <p id="alarmModalTitle" style="font-size: 1.3rem; font-weight: 900; margin: 12px 0;"></p>
-      <div id="alarmModalLoc" style="margin-bottom: 14px;"></div>
-      <div class="row" style="justify-content: center;">
-        <button type="button" class="btn btn-success" onclick="completeRingingAlarm()">✅ Done / Taken</button>
-        <button type="button" class="btn btn-warn" onclick="snoozeRingingAlarm()">💤 Snooze 5m</button>
-        <button type="button" class="btn" onclick="closeModal('alarmModal')">Dismiss</button>
+  <!-- FULL-SCREEN RINGING ALARM MODAL -->
+  <div id="ringingModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center; border-color:var(--danger);">
+      <h2 id="ringingTitle" style="margin-top:0;">⏰ Reminder Alarm!</h2>
+      <p id="ringingDetails" style="font-size:1.15em;"></p>
+      <div id="ringingMapActions" class="row" style="justify-content:center; margin-bottom:12px;"></div>
+      <div class="row" style="justify-content:center;">
+        <button type="button" class="btn btn-warn" onclick="snoozeAlarm()">😴 Snooze +5 min</button>
+        <button type="button" class="btn btn-primary" onclick="dismissAlarm()">✅ Dismiss</button>
       </div>
     </div>
   </div>
 
   <script>
-    /* =========================================================
-       1. DORMANT PLUG-IN BRIDGE (window.SiTaPlugins for sita-pro-lab v1.8.0)
-       ========================================================= */
-    window.SiTaPlugins = (function () {
-      const registry = {};
-      const listeners = { onTaskParsed: [], onAlarmRing: [], onIncomingEmail: [], onIncomingCall: [] };
-      return {
-        version: '1.7.0',
-        register(plugin) {
-          if (!plugin || !plugin.id) return false;
-          const flagKey = 'sita_plugin_' + plugin.id + '_v1';
-          if (localStorage.getItem(flagKey) === null) localStorage.setItem(flagKey, 'true');
-          registry[plugin.id] = plugin;
-          Object.keys(listeners).forEach((hook) => {
-            if (typeof plugin[hook] === 'function') listeners[hook].push({ id: plugin.id, fn: plugin[hook] });
-          });
-          return true;
-        },
-        emit(hook, payload) {
-          (listeners[hook] || []).forEach((entry) => {
-            if (localStorage.getItem('sita_plugin_' + entry.id + '_v1') !== 'false') {
-              try { entry.fn(payload); } catch (e) { console.warn('SiTaPlugin error:', entry.id, e); }
-            }
-          });
-        },
-        list() { return Object.values(registry); }
-      };
-    })();
-
-    /* =========================================================
-       2. STORAGE KEYS & STATE (100% Backward-Compatible sita_* Keys)
-       ========================================================= */
+    /* =====================================================================
+       SiTa v1.7.0 — Zero-Server Swiss Army Knife & Grandparent AI-Ready PWA
+       ===================================================================== */
     const KEYS = {
       tasks: 'sita_tasks_v1',
+      alarms: 'sita_alarms_v1',
       notes: 'sita_notes_v1',
       doseLog: 'sita_dose_log_v1',
-      pomoStats: 'sita_pomo_stats_v1',
+      pomo: 'sita_pomo_stats_v1',
       contacts: 'sita_contacts_v1',
-      iceProfile: 'sita_profile_v1',
+      ice: 'sita_ice_v1',
       theme: 'sita_theme_v1',
       scale: 'sita_font_scale_v1',
       clock24: 'sita_clock_24h_v1',
@@ -748,736 +744,494 @@
       battery: 'sita_battery_watch_v1',
       nav: 'sita_nav_assist_v1',
       senior: 'sita_senior_mode_v1',
-      layoutLock: 'sita_senior_lock_v1'
+      seniorLock: 'sita_senior_lock_v1'
+    };
+
+    /* Dormant Private Plug-In Bridge (for reginaldcoronado/sita-pro-lab v1.8.0) */
+    window.SiTaPlugins = window.SiTaPlugins || {
+      registry: [],
+      register(plugin) { this.registry.push(plugin); },
+      emit(hook, payload) {
+        this.registry.forEach(p => { if (typeof p[hook] === 'function') p[hook](payload); });
+      }
     };
 
     let tasks = JSON.parse(localStorage.getItem(KEYS.tasks) || '[]');
+    let alarms = JSON.parse(localStorage.getItem(KEYS.alarms) || '[]');
     let notes = JSON.parse(localStorage.getItem(KEYS.notes) || '[]');
     let doseLog = JSON.parse(localStorage.getItem(KEYS.doseLog) || '[]');
     let contacts = JSON.parse(localStorage.getItem(KEYS.contacts) || '[]');
-    let iceProfile = JSON.parse(localStorage.getItem(KEYS.iceProfile) || '{}');
-    let undoSnapshot = null;
-    let undoTimer = null;
-    let activeAlarmTask = null;
-    let lastBatteryAlertLevel = 100;
-    let wakeLockSentinel = null;
-    let qrStream = null;
-    let deferredInstallPrompt = null;
-    let calViewDate = new Date();
+    let iceData = JSON.parse(localStorage.getItem(KEYS.ice) || '{}');
+    let pomoStats = JSON.parse(localStorage.getItem(KEYS.pomo) || '{"date":"","count":0}');
+
+    let calCursor = new Date();
+    let selectedDateStr = todayISO();
+    let activeAlarm = null;
+    let lastUndoSnapshot = null;
+    let undoTimeout = null;
+    let wakeLockObj = null;
+    let handsFreeRec = null;
     let pomoInterval = null;
     let pomoSecondsLeft = 1500;
+    let lastBatteryAlertPct = 100;
+
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
 
     function saveAll() {
       localStorage.setItem(KEYS.tasks, JSON.stringify(tasks));
+      localStorage.setItem(KEYS.alarms, JSON.stringify(alarms));
       localStorage.setItem(KEYS.notes, JSON.stringify(notes));
       localStorage.setItem(KEYS.doseLog, JSON.stringify(doseLog));
       localStorage.setItem(KEYS.contacts, JSON.stringify(contacts));
       updateAppBadge();
-      renderAll();
     }
 
-    function recordUndo(label) {
-      undoSnapshot = {
+    function pushUndo(label) {
+      lastUndoSnapshot = {
         tasks: JSON.stringify(tasks),
+        alarms: JSON.stringify(alarms),
         notes: JSON.stringify(notes),
         doseLog: JSON.stringify(doseLog)
       };
-      const toast = document.getElementById('undoToast');
-      document.getElementById('undoMsg').textContent = label;
-      toast.style.display = 'flex';
-      clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => { toast.style.display = 'none'; }, 10000);
+      document.getElementById('undoText').textContent = label;
+      const b = document.getElementById('undoBanner');
+      b.classList.add('show');
+      clearTimeout(undoTimeout);
+      undoTimeout = setTimeout(() => b.classList.remove('show'), 10000);
     }
 
-    function performUndo() {
-      if (!undoSnapshot) return;
-      tasks = JSON.parse(undoSnapshot.tasks);
-      notes = JSON.parse(undoSnapshot.notes);
-      doseLog = JSON.parse(undoSnapshot.doseLog);
-      undoSnapshot = null;
-      document.getElementById('undoToast').style.display = 'none';
+    function triggerUndo() {
+      if (!lastUndoSnapshot) return;
+      tasks = JSON.parse(lastUndoSnapshot.tasks);
+      alarms = JSON.parse(lastUndoSnapshot.alarms);
+      notes = JSON.parse(lastUndoSnapshot.notes);
+      doseLog = JSON.parse(lastUndoSnapshot.doseLog);
       saveAll();
-      speakText('Last change undone.');
+      renderAll();
+      document.getElementById('undoBanner').classList.remove('show');
+      showBanner('Last action undone.');
     }
 
-    /* =========================================================
-       3. SITA LITE AI NATURAL-LANGUAGE PARSER (<15 KB OFFLINE NLP)
-       ========================================================= */
-    function parseNaturalTask(rawText) {
-      const text = (rawText || '').trim();
-      const now = new Date();
-      let dateStr = now.toISOString().slice(0, 10);
-      let timeStr = '';
+    /* Audio Chime & Spoken Voice */
+    function playChime(urgent = false) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notesHz = urgent ? [880, 660, 880, 988] : [523.25, 659.25, 783.99];
+        notesHz.forEach((hz, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = hz;
+          osc.type = 'sine';
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.22);
+          osc.stop(ctx.currentTime + i * 0.22 + 0.21);
+        });
+      } catch (e) {}
+    }
+
+    function speakText(text, rate = 1.0) {
+      if (localStorage.getItem(KEYS.voice) === 'off') return;
+      if (!('speechSynthesis' in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = document.documentElement.classList.contains('senior-active') ? 0.85 : rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    /* SiTa Lite AI (<15KB Heuristic NLP Parser) */
+    function parseNaturalTask(raw) {
+      let text = raw.trim();
+      let date = '';
+      let time = '';
       let repeat = 'none';
       let location = '';
 
-      if (/\btomorrow\b/i.test(text)) {
-        const d = new Date(now);
-        d.setDate(d.getDate() + 1);
-        dateStr = d.toISOString().slice(0, 10);
-      } else {
-        const inDays = text.match(/\bin\s+(\d+)\s+days?\b/i);
-        if (inDays) {
-          const d = new Date(now);
-          d.setDate(d.getDate() + parseInt(inDays[1], 10));
-          dateStr = d.toISOString().slice(0, 10);
-        }
+      const now = new Date();
+      if (/\btoday\b/i.test(text)) {
+        date = todayISO();
+        text = text.replace(/\btoday\b/ig, '');
+      } else if (/\btomorrow\b/i.test(text)) {
+        const t = new Date(now); t.setDate(t.getDate() + 1);
+        date = t.toISOString().slice(0, 10);
+        text = text.replace(/\btomorrow\b/ig, '');
       }
 
-      const timeMatch = text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+      if (/\bevery\s*day|daily\b/i.test(text)) {
+        repeat = 'daily';
+        text = text.replace(/\bevery\s*day|daily\b/ig, '');
+      } else if (/\bevery\s*week|weekly\b/i.test(text)) {
+        repeat = 'weekly';
+        text = text.replace(/\bevery\s*week|weekly\b/ig, '');
+      } else if (/\bevery\s*month|monthly\b/i.test(text)) {
+        repeat = 'monthly';
+        text = text.replace(/\bevery\s*month|monthly\b/ig, '');
+      }
+
+      const timeMatch = text.match(/\b(?:at\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
       if (timeMatch) {
         let hr = parseInt(timeMatch[1], 10);
         const min = timeMatch[2] || '00';
         const mer = timeMatch[3].toLowerCase();
         if (mer === 'pm' && hr < 12) hr += 12;
         if (mer === 'am' && hr === 12) hr = 0;
-        timeStr = String(hr).padStart(2, '0') + ':' + min;
+        time = String(hr).padStart(2, '0') + ':' + min;
+        text = text.replace(timeMatch[0], '');
       }
 
-      if (/\bevery\s+day|daily\b/i.test(text)) repeat = 'daily';
-      else if (/\bevery\s+week|weekly\b/i.test(text)) repeat = 'weekly';
-      else if (/\bevery\s+month|monthly\b/i.test(text)) repeat = 'monthly';
+      const roomMatch = text.match(/\b((?:floor\s*\d+[,\s]*)?room\s*[a-z0-9-]+)\b/i);
+      if (roomMatch) {
+        location = roomMatch[1].trim();
+        text = text.replace(roomMatch[0], '');
+      }
 
-      const roomMatch = text.match(/\b((?:\d+(?:st|nd|rd|th)\s+floor\s*,?\s*)?room\s+[a-z0-9-]+)\b/i);
-      if (roomMatch) location = roomMatch[1];
-
-      const isMed = /\b(med|medicine|pill|vitamin|tablet|capsule|dose|metformin|insulin|bp|blood pressure)\b/i.test(text);
-      const parsed = { title: text, date: dateStr, time: timeStr, repeat, location, isMed };
+      text = text.replace(/\s{2,}/g, ' ').trim() || raw.trim();
+      const parsed = { title: text, date, time, repeat, location };
       window.SiTaPlugins.emit('onTaskParsed', parsed);
       return parsed;
     }
 
-    /* =========================================================
-       4. TASKS, MEDICINE DOSE LOG & MAPS/SATELLITE NAVIGATOR
-       ========================================================= */
+    /* Tasks & Medicine Routines */
     function addTaskFromForm() {
       const raw = document.getElementById('taskInput').value.trim();
       if (!raw) return;
-      const nlp = parseNaturalTask(raw);
-      const date = document.getElementById('taskDate').value || nlp.date;
-      const time = document.getElementById('taskTime').value || nlp.time;
-      const repeat = document.getElementById('taskRepeat').value !== 'none' ? document.getElementById('taskRepeat').value : nlp.repeat;
-      const location = document.getElementById('taskLocation').value.trim() || nlp.location;
-
-      recordUndo('Added: ' + raw);
-      tasks.unshift({
-        id: Date.now().toString(36),
-        title: raw,
-        date,
-        time,
-        repeat,
-        location,
-        isMed: nlp.isMed,
+      const ai = parseNaturalTask(raw);
+      const task = {
+        id: 't_' + Date.now(),
+        title: ai.title,
+        date: document.getElementById('taskDate').value || ai.date || todayISO(),
+        time: document.getElementById('taskTime').value || ai.time || '',
+        repeat: document.getElementById('taskRepeat').value !== 'none' ? document.getElementById('taskRepeat').value : ai.repeat,
+        location: document.getElementById('taskLocation').value.trim() || ai.location || '',
         done: false,
-        streak: 0,
-        lastTriggered: ''
-      });
-
+        streak: 0
+      };
+      pushUndo('Added: ' + task.title);
+      tasks.unshift(task);
+      if (task.time) {
+        alarms.push({
+          id: 'a_' + Date.now(),
+          label: task.title,
+          date: task.date,
+          time: task.time,
+          repeat: task.repeat,
+          location: task.location,
+          firedKey: ''
+        });
+      }
       document.getElementById('taskInput').value = '';
-      document.getElementById('taskTime').value = '';
       document.getElementById('taskLocation').value = '';
       saveAll();
-      speakText('Saved ' + raw);
+      renderAll();
     }
 
-    function quickMedPreset(label, defaultTime) {
-      recordUndo('Added ' + label);
-      tasks.unshift({
-        id: Date.now().toString(36),
-        title: '💊 ' + label,
-        date: new Date().toISOString().slice(0, 10),
-        time: defaultTime,
-        repeat: 'daily',
-        location: '',
-        isMed: true,
-        done: false,
-        streak: 0,
-        lastTriggered: ''
-      });
-      saveAll();
-      speakText(label + ' scheduled every day at ' + defaultTime);
+    function quickFillMed(name, time) {
+      document.getElementById('taskInput').value = name;
+      document.getElementById('taskDate').value = todayISO();
+      document.getElementById('taskTime').value = time;
+      document.getElementById('taskRepeat').value = 'daily';
+      addTaskFromForm();
     }
 
     function toggleTaskDone(id) {
-      const t = tasks.find((x) => x.id === id);
+      const t = tasks.find(x => x.id === id);
       if (!t) return;
-      recordUndo('Updated: ' + t.title);
+      pushUndo('Updated: ' + t.title);
       t.done = !t.done;
       if (t.done) {
         t.streak = (t.streak || 0) + 1;
-        if (t.isMed || t.repeat !== 'none') {
-          doseLog.unshift({
-            title: t.title,
-            timestamp: new Date().toLocaleString()
-          });
-        }
-        if (t.repeat !== 'none') {
-          const next = new Date(t.date || new Date().toISOString().slice(0, 10));
+        doseLog.unshift({ title: t.title, time: new Date().toLocaleString() });
+        if (t.repeat && t.repeat !== 'none') {
+          const next = new Date(t.date + 'T00:00:00');
           if (t.repeat === 'daily') next.setDate(next.getDate() + 1);
           if (t.repeat === 'weekly') next.setDate(next.getDate() + 7);
           if (t.repeat === 'monthly') next.setMonth(next.getMonth() + 1);
-          t.date = next.toISOString().slice(0, 10);
-          t.done = false;
-          speakText('Logged and scheduled next ' + t.repeat + ' reminder.');
+          tasks.push({ ...t, id: 't_' + Date.now(), date: next.toISOString().slice(0, 10), done: false });
         }
       }
       saveAll();
+      renderAll();
     }
 
     function deleteTask(id) {
-      if (localStorage.getItem(KEYS.layoutLock) === 'true') {
-        alert('Layout is locked in Senior Mode. Tap Unlocked first to delete items.');
-        return;
-      }
-      const t = tasks.find((x) => x.id === id);
-      recordUndo('Deleted: ' + (t ? t.title : 'item'));
-      tasks = tasks.filter((x) => x.id !== id);
+      pushUndo('Deleted item');
+      tasks = tasks.filter(x => x.id !== id);
       saveAll();
+      renderAll();
     }
 
-    function buildLocationHtml(loc) {
-      if (!loc || localStorage.getItem(KEYS.nav) === 'false') return '';
-      const isIndoor = /\b(room|floor|suite|bldg|building|wing|ward|desk)\b/i.test(loc);
+    function buildLocationLinks(loc) {
+      if (!loc || localStorage.getItem(KEYS.nav) === 'off') return '';
+      const isIndoor = /\b(room|floor|hall|wing|ward|suite)\b/i.test(loc) && !/\d+\s+[a-z]+\s+(st|ave|blvd|rd|dr|ln)/i.test(loc);
       if (isIndoor) {
-        return `<span class="badge">🚪 Indoor: ${escapeHtml(loc)}</span>`;
+        return `<span class="badge">🚪 Go to: ${escapeHtml(loc)}</span>`;
       }
       const q = encodeURIComponent(loc);
-      return `
-        <span class="badge">📍 ${escapeHtml(loc)}</span>
-        <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" class="btn btn-sm">🗺️ Map</a>
-        <a href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&query=${q}" target="_blank" rel="noopener" class="btn btn-sm">🛰️ Satellite</a>
-      `;
+      return `<span class="badge">📍 ${escapeHtml(loc)}</span>
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">🗺️ Map</a>
+        <a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&query=${q}">🛰️ Satellite</a>`;
     }
 
-    /* =========================================================
-       5. GRANDPARENT / SENIOR AI-READY MODE (sita_senior_mode_v1)
-       ========================================================= */
-    function toggleSeniorMode(forceState) {
-      const next = typeof forceState === 'boolean'
-        ? forceState
-        : localStorage.getItem(KEYS.senior) !== 'true';
-      localStorage.setItem(KEYS.senior, String(next));
-      applySeniorModeUI();
-    }
-
-    function applySeniorModeUI() {
-      const isSenior = localStorage.getItem(KEYS.senior) === 'true';
-      document.body.classList.toggle('senior-mode', isSenior);
-      document.getElementById('seniorView').style.display = isSenior ? 'block' : 'none';
-      document.getElementById('standardViews').style.display = isSenior ? 'none' : 'block';
-      document.getElementById('standardNav').style.display = isSenior ? 'none' : 'grid';
-      document.getElementById('seniorToggleBtn').textContent = isSenior ? '🛠️ Full Mode' : '👵 Senior Mode';
-      const locked = localStorage.getItem(KEYS.layoutLock) === 'true';
-      document.getElementById('lockLayoutBtn').textContent = locked ? '🔒 Locked' : '🔓 Unlocked';
-      renderSeniorCards();
-    }
-
-    function toggleLayoutLock() {
-      const next = localStorage.getItem(KEYS.layoutLock) !== 'true';
-      localStorage.setItem(KEYS.layoutLock, String(next));
-      applySeniorModeUI();
-    }
-
-    function renderSeniorCards() {
-      const meds = tasks.filter((t) => t.isMed && !t.done);
-      document.getElementById('seniorMedsList').innerHTML = meds.length
-        ? meds.map((m) => `
-            <div class="task-item">
-              <div class="task-title">${escapeHtml(m.title)} ${m.time ? '(' + m.time + ')' : ''}</div>
-              <button type="button" class="btn btn-success btn-senior-hero" onclick="toggleTaskDone('${m.id}')">✅ I Took This Medicine</button>
-            </div>`).join('')
-        : '<p>All medicines taken for now! 🎉</p>';
-
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const todayTasks = tasks.filter((t) => !t.done && (!t.date || t.date <= todayStr));
-      document.getElementById('seniorScheduleList').innerHTML = todayTasks.length
-        ? todayTasks.slice(0, 4).map((t) => `
-            <div class="task-item">
-              <div class="task-title">${escapeHtml(t.title)} ${t.time ? 'at ' + t.time : ''}</div>
-              ${buildLocationHtml(t.location)}
-              <button type="button" class="btn btn-primary" onclick="toggleTaskDone('${t.id}')">✔️ Mark Done</button>
-            </div>`).join('')
-        : '<p>Nothing else scheduled today.</p>';
-
-      const famPhone = iceProfile.familyPhone || '';
-      const docPhone = iceProfile.doctorPhone || '';
-      document.getElementById('seniorFamilyList').innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <a href="tel:${escapeHtml(famPhone)}" class="btn btn-primary btn-senior-hero">📞 Call Family ${famPhone ? '(' + escapeHtml(famPhone) + ')' : '(Set in ICE)'}</a>
-          <a href="tel:${escapeHtml(docPhone)}" class="btn btn-warn btn-senior-hero">🩺 Call Doctor ${docPhone ? '(' + escapeHtml(docPhone) + ')' : '(Set in ICE)'}</a>
-        </div>
-      `;
-    }
-
-    function startAskSiTa() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const box = document.getElementById('askSiTaReply');
-      if (!SpeechRec) {
-        const q = prompt('Ask SiTa a question (e.g., "What pills do I take today?" or "Remind me to drink water at 3pm"):');
-        if (q) answerSeniorQuestion(q);
+    function renderTasks() {
+      const box = document.getElementById('taskListContainer');
+      if (!tasks.length) {
+        box.innerHTML = '<div class="card muted">No tasks or medicines yet. Add one above or tap 💊 Scan Rx Order.</div>';
         return;
       }
-      box.style.display = 'block';
-      box.innerHTML = '<strong>🎙️ Listening... Speak naturally now.</strong>';
-      const rec = new SpeechRec();
+      box.innerHTML = tasks.map(t => `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <div>
+            <div style="font-weight:800; font-size:1.05em;">${escapeHtml(t.title)}</div>
+            <div style="margin-top:4px;">
+              <span class="badge">📅 ${t.date}</span>
+              ${t.time ? `<span class="badge">⏰ ${t.time}</span>` : ''}
+              ${t.repeat !== 'none' ? `<span class="badge">🔁 ${t.repeat}</span>` : ''}
+              ${t.streak ? `<span class="badge">🔥 ${t.streak}d</span>` : ''}
+              ${buildLocationLinks(t.location)}
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm btn-primary" onclick="toggleTaskDone('${t.id}')">${t.done ? '↩️ Undo' : '✅ Done'}</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* Infinite Calendar */
+    function renderCalendar() {
+      const y = calCursor.getFullYear();
+      const m = calCursor.getMonth();
+      document.getElementById('calMonthTitle').textContent = calCursor.toLocaleString('default', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const grid = document.getElementById('calGrid');
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        const hasItem = tasks.some(t => t.date === iso || t.repeat === 'daily') || notes.some(n => n.date === iso);
+        html += `<button type="button" class="cal-cell ${iso === selectedDateStr ? 'selected' : ''}" onclick="selectCalDay('${iso}')">
+          <span>${d}</span>${hasItem ? '<span class="cal-dot"></span>' : ''}
+        </button>`;
+      }
+      grid.innerHTML = html;
+      document.getElementById('selectedDateLabel').textContent = selectedDateStr;
+      const dayItems = tasks.filter(t => t.date === selectedDateStr || t.repeat === 'daily');
+      document.getElementById('calDayAgenda').innerHTML = dayItems.length
+        ? dayItems.map(t => `<div class="badge" style="display:block; margin-bottom:6px; padding:8px;">${t.time || 'Anytime'} — ${escapeHtml(t.title)}</div>`).join('')
+        : '<span class="muted">Nothing scheduled for this date.</span>';
+    }
+    function shiftMonth(delta) { calCursor.setMonth(calCursor.getMonth() + delta); renderCalendar(); }
+    function jumpToYear() {
+      const y = parseInt(document.getElementById('jumpYearInput').value, 10);
+      if (!isNaN(y) && y >= 1 && y <= 99999) { calCursor.setFullYear(y); renderCalendar(); }
+    }
+    function jumpToToday() { calCursor = new Date(); selectedDateStr = todayISO(); renderCalendar(); }
+    function selectCalDay(iso) { selectedDateStr = iso; renderCalendar(); }
+
+    /* Live Clock, Alarms & Pomodoro */
+    function updateClockTick() {
+      const now = new Date();
+      const use24 = localStorage.getItem(KEYS.clock24) === '1';
+      const timeStr = now.toLocaleTimeString([], { hour12: !use24, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const shortTime = now.toLocaleTimeString([], { hour12: !use24, hour: '2-digit', minute: '2-digit' });
+      document.getElementById('liveClockDisplay').textContent = timeStr;
+      document.getElementById('bedsideClock').textContent = shortTime;
+      document.getElementById('liveDateDisplay').textContent = now.toDateString();
+
+      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const today = todayISO();
+      alarms.forEach(a => {
+        const key = today + '_' + hhmm;
+        const dueToday = a.date === today || a.repeat === 'daily';
+        if (dueToday && a.time === hhmm && a.firedKey !== key) {
+          a.firedKey = key;
+          saveAll();
+          triggerAlarmRing(a);
+        }
+      });
+    }
+
+    function triggerAlarmRing(alarm) {
+      activeAlarm = alarm;
+      window.SiTaPlugins.emit('onAlarmRing', alarm);
+      document.getElementById('ringingTitle').textContent = '⏰ ' + alarm.label;
+      document.getElementById('ringingDetails').textContent = alarm.location ? 'Location: ' + alarm.location : 'Scheduled for ' + alarm.time;
+      document.getElementById('ringingMapActions').innerHTML = buildLocationLinks(alarm.location || '');
+      openModal('ringingModal');
+      playChime(true);
+      speakText('Reminder: ' + alarm.label + (alarm.location ? '. Go to ' + alarm.location : ''));
+    }
+
+    function snoozeAlarm() {
+      if (!activeAlarm) return;
+      const d = new Date(Date.now() + 5 * 60000);
+      activeAlarm.time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      activeAlarm.firedKey = '';
+      saveAll();
+      closeModal('ringingModal');
+      showBanner('Snoozed 5 minutes.');
+    }
+
+    function dismissAlarm() { closeModal('ringingModal'); activeAlarm = null; }
+
+    function addAlarmFromForm() {
+      const label = document.getElementById('alarmLabelInput').value.trim();
+      const time = document.getElementById('alarmTimeInput').value;
+      if (!label || !time) return;
+      alarms.push({
+        id: 'a_' + Date.now(),
+        label,
+        date: document.getElementById('alarmDateInput').value || todayISO(),
+        time,
+        repeat: document.getElementById('alarmRepeatInput').value,
+        location: '',
+        firedKey: ''
+      });
+      document.getElementById('alarmLabelInput').value = '';
+      saveAll();
+      renderAlarms();
+    }
+
+    function renderAlarms() {
+      document.getElementById('alarmListContainer').innerHTML = alarms.map(a => `
+        <div class="task-item">
+          <div><strong>⏰ ${a.time}</strong> — ${escapeHtml(a.label)} <span class="badge">${a.repeat}</span></div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="alarms=alarms.filter(x=>x.id!=='${a.id}');saveAll();renderAlarms();">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleClockFormat() {
+      localStorage.setItem(KEYS.clock24, localStorage.getItem(KEYS.clock24) === '1' ? '0' : '1');
+      updateClockTick();
+    }
+
+    function startPomodoro(mins) {
+      clearInterval(pomoInterval);
+      pomoSecondsLeft = mins * 60;
+      const pill = document.getElementById('pomoHeaderPill');
+      pill.style.display = 'inline-block';
+      pomoInterval = setInterval(() => {
+        pomoSecondsLeft--;
+        const mm = String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0');
+        const ss = String(pomoSecondsLeft % 60).padStart(2, '0');
+        document.getElementById('pomoTimerDisplay').textContent = mm + ':' + ss;
+        pill.textContent = '🍅 ' + mm + ':' + ss;
+        if (pomoSecondsLeft <= 0) {
+          clearInterval(pomoInterval);
+          pill.style.display = 'none';
+          if (mins >= 25) {
+            const t = todayISO();
+            if (pomoStats.date !== t) pomoStats = { date: t, count: 0 };
+            pomoStats.count++;
+            localStorage.setItem(KEYS.pomo, JSON.stringify(pomoStats));
+            document.getElementById('pomoCountBadge').textContent = pomoStats.count;
+          }
+          playChime(false);
+          speakText('Pomodoro timer complete!');
+          showBanner('🍅 Timer finished!');
+        }
+      }, 1000);
+    }
+
+    function stopPomodoro() {
+      clearInterval(pomoInterval);
+      document.getElementById('pomoTimerDisplay').textContent = '25:00';
+      document.getElementById('pomoHeaderPill').style.display = 'none';
+    }
+
+    /* Sticky Notepad */
+    function addNoteFromForm() {
+      const text = document.getElementById('noteTextInput').value.trim();
+      if (!text) return;
+      notes.unshift({
+        id: 'n_' + Date.now(),
+        text,
+        color: document.getElementById('noteColorInput').value,
+        date: document.getElementById('noteDateInput').value || ''
+      });
+      document.getElementById('noteTextInput').value = '';
+      saveAll();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      document.getElementById('notesGrid').innerHTML = notes.map(n => `
+        <div class="note-card note-${n.color}">
+          <p style="margin-top:0; font-weight:700;">${escapeHtml(n.text)}</p>
+          ${n.date ? `<div class="badge">📅 ${n.date}</div>` : ''}
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="btn btn-sm" onclick="speakText(${JSON.stringify(n.text)})">🔊 Read</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="notes=notes.filter(x=>x.id!=='${n.id}');saveAll();renderNotes();">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* Voice Dictation & Hands-Free Mode */
+    function dictateToInput(targetId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showBanner('Voice dictation is not supported on this browser.'); return; }
+      const rec = new SR();
       rec.lang = 'en-US';
       rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        answerSeniorQuestion(transcript);
-      };
-      rec.onerror = () => {
-        box.innerHTML = 'Could not hear clearly. Tap <strong>Talk to SiTa</strong> to try again.';
+        document.getElementById(targetId).value = e.results[0][0].transcript;
       };
       rec.start();
+      showBanner('🎤 Listening... speak clearly now.');
     }
 
-    function answerSeniorQuestion(question) {
-      const box = document.getElementById('askSiTaReply');
-      box.style.display = 'block';
-      let reply = '';
-      if (/pill|med|medicine|dose/i.test(question)) {
-        const meds = tasks.filter((t) => t.isMed && !t.done);
-        reply = meds.length
-          ? 'You have ' + meds.length + ' medicine reminder left today: ' + meds.map((m) => m.title + (m.time ? ' at ' + m.time : '')).join(', ') + '.'
-          : 'You have already completed all your medicine reminders for today.';
-      } else if (/schedule|today|plan|appointment|doctor/i.test(question)) {
-        const open = tasks.filter((t) => !t.done);
-        reply = open.length
-          ? 'Here is what is on your list: ' + open.slice(0, 3).map((t) => t.title + (t.time ? ' at ' + t.time : '')).join('; ') + '.'
-          : 'Your schedule is clear right now.';
-      } else if (/remind|add|take|call/i.test(question)) {
-        const nlp = parseNaturalTask(question);
-        tasks.unshift({
-          id: Date.now().toString(36),
-          title: question,
-          date: nlp.date,
-          time: nlp.time,
-          repeat: nlp.repeat,
-          location: nlp.location,
-          isMed: nlp.isMed,
-          done: false
-        });
-        saveAll();
-        reply = 'I added that reminder for you: ' + question + (nlp.time ? ' at ' + nlp.time : '') + '.';
-      } else {
-        reply = 'You asked: "' + question + '". Today is ' + new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + ', and you have ' + tasks.filter((t) => !t.done).length + ' items on your list.';
-      }
-      box.innerHTML = `<strong>🗣️ You asked:</strong> "${escapeHtml(question)}"<br><br><strong>✈️ SiTa:</strong> ${escapeHtml(reply)}`;
-      speakText(reply, 0.85);
-    }
-
-    function readSeniorDayAloud() {
-      const open = tasks.filter((t) => !t.done);
-      const msg = open.length
-        ? 'Good day! You have ' + open.length + ' items today: ' + open.map((t) => t.title + (t.time ? ' at ' + t.time : '')).join('. ')
-        : 'Good day! You have no pending tasks or medicines right now.';
-      speakText(msg, 0.85);
-    }
-
-    function sendImOkayCheckIn() {
-      const msg = encodeURIComponent("💚 Hi! Just letting you know I took my medicines and I'm doing well today. (Sent via SiTa)");
-      const phone = (iceProfile.familyPhone || '').replace(/[^0-9+]/g, '');
-      window.location.href = phone ? `sms:${phone}?body=${msg}` : `sms:?body=${msg}`;
-    }
-
-    function checkIfScam() {
-      const text = document.getElementById('scamInput').value.trim();
-      if (!text) return;
-      const flags = [];
-      if (/\b(gift\s*card|wire\s*transfer|western\s*union|bitcoin|crypto|zel[l]?e|cash\s*app)\b/i.test(text)) {
-        flags.push('Asks for gift cards, wire transfer, or instant payment');
-      }
-      if (/\b(medicare|social\s*security|irs|bank\s*account\s*suspended|verify\s*your\s*password|ssn|pin\s*number)\b/i.test(text)) {
-        flags.push('Claims a government agency or bank needs urgent verification');
-      }
-      if (/\b(urgent|act\s*now|within\s*24\s*hours|arrest|warrant|you\s*won|lottery|prize)\b/i.test(text)) {
-        flags.push('Uses high-pressure urgency or fake prize language');
-      }
-      const res = document.getElementById('scamResult');
-      res.style.display = 'block';
-      if (flags.length) {
-        res.style.borderColor = 'var(--danger)';
-        res.innerHTML = `<h3 style="color:var(--danger);">⚠️ Be Careful — Likely Scam!</h3><ul>${flags.map((f) => '<li>' + f + '</li>').join('')}</ul><p style="margin-top:8px;"><strong>Do NOT reply or click links.</strong> Call a trusted family member first.</p>`;
-        speakText('Warning! Be careful. This message looks like a scam. Do not reply or send money. Call your family first.', 0.85);
-      } else {
-        res.style.borderColor = 'var(--success)';
-        res.innerHTML = `<h3 style="color:var(--success);">✅ No Common Scam Red Flags Found</h3><p>Still, never share passwords or bank codes unless you called the person yourself.</p>`;
-        speakText('No common scam warning signs were found, but still be careful with personal information.', 0.85);
-      }
-    }
-
-    /* =========================================================
-       6. QR CODE SYNC & CAMERA PRESCRIPTION OCR
-       ========================================================= */
-    function generateSyncPayload(seniorBoot) {
-      const payload = {
-        v: '1.7.0',
-        senior: !!seniorBoot,
-        tasks: tasks.slice(0, 25),
-        contacts: contacts.slice(0, 15),
-        ice: iceProfile
-      };
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const base = window.location.origin + window.location.pathname;
-      const url = base + (seniorBoot ? '?senior=1' : '') + '#import=' + encoded;
-      document.getElementById('syncLinkOutput').value = url;
-      drawSimpleQrMatrix(url);
-    }
-
-    function drawSimpleQrMatrix(text) {
-      const canvas = document.getElementById('qrCanvas');
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 220, 220);
-      ctx.fillStyle = '#111827';
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const cells = 21;
-      const size = 9;
-      const offset = 15;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const inFinder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-          if (inFinder) {
-            const border = r === 0 || r === 6 || c === 0 || c === 6 || c === cells - 7 || c === cells - 1 || r === cells - 7 || r === cells - 1;
-            const center = (r >= 2 && r <= 4 && c >= 2 && c <= 4) || (r >= 2 && r <= 4 && c >= cells - 5 && c <= cells - 3) || (r >= cells - 5 && r <= cells - 3 && c >= 2 && c <= 4);
-            if (border || center) ctx.fillRect(offset + c * size, offset + r * size, size - 1, size - 1);
-          } else {
-            hash = (hash * 1664525 + 1013904223) >>> 0;
-            if ((hash & 1) === 1) ctx.fillRect(offset + c * size, offset + r * size, size - 1, size - 1);
-          }
-        }
-      }
-    }
-
-    async function startQrScanner() {
-      const box = document.getElementById('qrScannerBox');
-      const video = document.getElementById('qrVideo');
-      box.style.display = 'block';
-      try {
-        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        video.srcObject = qrStream;
-        await video.play();
-        if ('BarcodeDetector' in window) {
-          const detector = new BarcodeDetector({ formats: ['qr_code'] });
-          const scanLoop = async () => {
-            if (!qrStream) return;
-            try {
-              const codes = await detector.detect(video);
-              if (codes.length && codes[0].rawValue) {
-                stopQrScanner();
-                handleIncomingUrl(codes[0].rawValue);
-                return;
-              }
-            } catch (e) {}
-            requestAnimationFrame(scanLoop);
-          };
-          scanLoop();
-        } else {
-          alert('Camera active! Point at a QR code or paste the #import= link below if your browser lacks BarcodeDetector.');
-        }
-      } catch (err) {
-        alert('Camera permission denied or unavailable. You can paste the sync link directly below.');
-      }
-    }
-
-    function stopQrScanner() {
-      if (qrStream) {
-        qrStream.getTracks().forEach((t) => t.stop());
-        qrStream = null;
-      }
-      document.getElementById('qrScannerBox').style.display = 'none';
-    }
-
-    function copySyncLink() {
-      const inp = document.getElementById('syncLinkOutput');
-      inp.select();
-      navigator.clipboard.writeText(inp.value);
-      alert('Private sync link copied!');
-    }
-
-    function handleIncomingUrl(rawUrl) {
-      try {
-        const u = new URL(rawUrl, window.location.href);
-        if (u.hash && u.hash.startsWith('#import=')) {
-          const decoded = JSON.parse(decodeURIComponent(escape(atob(u.hash.slice(8)))));
-          if (confirm('Import synced schedule & contacts into SiTa? (OK = Merge, Cancel = Ignore)')) {
-            if (Array.isArray(decoded.tasks)) tasks = [...decoded.tasks, ...tasks];
-            if (Array.isArray(decoded.contacts)) contacts = [...decoded.contacts, ...contacts];
-            if (decoded.ice) {
-              iceProfile = { ...iceProfile, ...decoded.ice };
-              localStorage.setItem(KEYS.iceProfile, JSON.stringify(iceProfile));
-            }
-            if (decoded.senior) localStorage.setItem(KEYS.senior, 'true');
-            history.replaceState(null, '', window.location.pathname + window.location.search);
-            saveAll();
-            applySeniorModeUI();
-            speakText('Schedule synced successfully.');
-          }
-        }
-      } catch (e) { console.warn('Sync parse skipped', e); }
-    }
-
-    function openScanOrderModal(isSeniorReader) {
-      document.getElementById('scanModalTitle').textContent = isSeniorReader
-        ? '📸 Read This For Me (Magnifier & Voice Reader)'
-        : "💊 Scan Prescription / Doctor's Order";
-      document.getElementById('ocrStatus').textContent = '';
-      openModal('scanOrderModal');
-    }
-
-    async function processOcrImage(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const status = document.getElementById('ocrStatus');
-      status.textContent = '⏳ Loading offline OCR reader & scanning photo...';
-      try {
-        if (!window.Tesseract) {
-          await new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-            s.onload = resolve;
-            s.onerror = reject;
-            document.head.appendChild(s);
-          });
-        }
-        const result = await window.Tesseract.recognize(file, 'eng');
-        const cleaned = (result.data.text || '').trim();
-        document.getElementById('ocrExtractedText').value = cleaned;
-        status.textContent = '✅ Scan complete! Please verify text below.';
-        readOcrAloud();
-      } catch (err) {
-        status.textContent = '⚠️ Offline OCR engine unavailable right now—type or paste the label text below.';
-      }
-    }
-
-    function readOcrAloud() {
-      const txt = document.getElementById('ocrExtractedText').value.trim();
-      if (txt) speakText(txt, 0.85);
-    }
-
-    function convertOcrToTask() {
-      const txt = document.getElementById('ocrExtractedText').value.trim();
-      if (!txt) return;
-      const firstLine = txt.split(/\r?\n/)[0].slice(0, 90);
-      const nlp = parseNaturalTask(txt);
-      recordUndo('Added scanned order');
-      tasks.unshift({
-        id: Date.now().toString(36),
-        title: '💊 ' + firstLine,
-        date: nlp.date,
-        time: nlp.time || '08:00',
-        repeat: nlp.repeat !== 'none' ? nlp.repeat : 'daily',
-        location: nlp.location,
-        isMed: true,
-        done: false
-      });
-      closeModal('scanOrderModal');
-      saveAll();
-      speakText('Verified and added to your schedule.');
-    }
-
-    /* =========================================================
-       7. BATTERY WATCHDOG (30% -> 10% CHIME) & WAKE LOCK
-       ========================================================= */
-    async function initBatteryWatchdog() {
-      if (!('getBattery' in navigator)) {
-        document.getElementById('batLabel').textContent = 'Guard';
-        document.getElementById('batteryStatusDetail').textContent = 'Battery API not exposed by this browser. Use the test buttons below to preview alerts.';
-        return;
-      }
-      const bat = await navigator.getBattery();
-      const evaluate = () => {
-        const pct = Math.round(bat.level * 100);
-        document.getElementById('batLabel').textContent = pct + '%';
-        document.getElementById('batteryStatusDetail').textContent = `Current level: ${pct}% (${bat.charging ? 'Charging ⚡' : 'Unplugged 🔋'})`;
-        if (bat.charging || localStorage.getItem(KEYS.battery) === 'false') {
-          document.getElementById('batteryBanner').style.display = 'none';
-          lastBatteryAlertLevel = 100;
-          return;
-        }
-        if (pct <= 10 && lastBatteryAlertLevel > pct) {
-          lastBatteryAlertLevel = pct;
-          triggerBatteryAlert(pct);
-        } else if (pct <= 30 && pct <= lastBatteryAlertLevel - 2) {
-          lastBatteryAlertLevel = pct;
-          triggerBatteryAlert(pct);
-        }
-      };
-      bat.addEventListener('levelchange', evaluate);
-      bat.addEventListener('chargingchange', evaluate);
-      evaluate();
-    }
-
-    function triggerBatteryAlert(pct) {
-      const banner = document.getElementById('batteryBanner');
-      banner.style.display = 'block';
-      if (pct <= 10) {
-        banner.classList.add('critical');
-        banner.textContent = `🚨 URGENT: Battery at ${pct}%! Plug in your charger now.`;
-        playChime(true);
-        speakText(`Urgent! Device battery is at ${pct} percent. Please plug in your charger immediately.`);
-      } else {
-        banner.classList.remove('critical');
-        banner.textContent = `🔋 Battery Reminder: ${pct}% remaining. Consider plugging in soon.`;
-        speakText(`Battery reminder: ${pct} percent remaining.`);
-      }
-    }
-
-    function toggleBatteryWatch() {
-      const next = localStorage.getItem(KEYS.battery) === 'false';
-      localStorage.setItem(KEYS.battery, String(next));
-      document.getElementById('batteryToggleBtn').textContent = next ? '🔋 Watchdog On' : '🔋 Watchdog Off';
-    }
-
-    async function toggleWakeLock() {
-      if (!('wakeLock' in navigator)) {
-        alert('Screen Wake Lock is not supported on this browser.');
-        return;
-      }
-      if (wakeLockSentinel) {
-        await wakeLockSentinel.release();
-        wakeLockSentinel = null;
-        document.getElementById('wakeLockBtn').textContent = '☀️ Wake Lock Off';
-      } else {
-        try {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          document.getElementById('wakeLockBtn').textContent = '☀️ Wake Lock On';
-        } catch (e) {}
-      }
-    }
-
-    function enterBedsideDim() {
-      document.getElementById('bedsideOverlay').classList.add('active');
-    }
-    function exitBedsideDim() {
-      document.getElementById('bedsideOverlay').classList.remove('active');
-    }
-
-    /* =========================================================
-       8. CONTACTS, ICE CARD, VOICE, POMODORO & CALENDAR
-       ========================================================= */
-    function addSavedContact() {
-      const name = document.getElementById('contactNameInput').value.trim();
-      const address = document.getElementById('contactAddrInput').value.trim();
-      const phone = document.getElementById('contactPhoneInput').value.trim();
-      if (!name) return;
-      contacts.unshift({ id: Date.now().toString(36), name, address, phone });
-      document.getElementById('contactNameInput').value = '';
-      document.getElementById('contactAddrInput').value = '';
-      document.getElementById('contactPhoneInput').value = '';
-      saveAll();
-    }
-
-    function applyContactLocation() {
-      const val = document.getElementById('taskContactSelect').value;
-      if (val) document.getElementById('taskLocation').value = val;
-    }
-
-    function importVcfFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const blocks = String(reader.result).split(/BEGIN:VCARD/i);
-        let added = 0;
-        blocks.forEach((b) => {
-          const fn = b.match(/FN[^:]*:(.+)/i);
-          const adr = b.match(/ADR[^:]*:(.+)/i);
-          const tel = b.match(/TEL[^:]*:(.+)/i);
-          if (fn) {
-            contacts.unshift({
-              id: Math.random().toString(36).slice(2),
-              name: fn[1].trim(),
-              address: adr ? adr[1].replace(/;/g, ' ').trim() : '',
-              phone: tel ? tel[1].trim() : ''
-            });
-            added++;
-          }
-        });
-        saveAll();
-        alert(`Imported ${added} contacts from vCard!`);
-      };
-      reader.readAsText(file);
-    }
-
-    function saveIceProfile() {
-      iceProfile = {
-        name: document.getElementById('iceName').value.trim(),
-        allergies: document.getElementById('iceAllergies').value.trim(),
-        familyPhone: document.getElementById('iceFamilyPhone').value.trim(),
-        doctorPhone: document.getElementById('iceDoctorPhone').value.trim()
-      };
-      localStorage.setItem(KEYS.iceProfile, JSON.stringify(iceProfile));
-      refreshIceModal();
-      alert('ICE & Doctor Card saved!');
-    }
-
-    function refreshIceModal() {
-      document.getElementById('iceName').value = iceProfile.name || '';
-      document.getElementById('iceAllergies').value = iceProfile.allergies || '';
-      document.getElementById('iceFamilyPhone').value = iceProfile.familyPhone || '';
-      document.getElementById('iceDoctorPhone').value = iceProfile.doctorPhone || '';
-      document.getElementById('callFamilyLink').href = 'tel:' + (iceProfile.familyPhone || '');
-      document.getElementById('callDoctorLink').href = 'tel:' + (iceProfile.doctorPhone || '');
-      const meds = tasks.filter((t) => t.isMed);
-      document.getElementById('iceMedsSummary').innerHTML = meds.length
-        ? meds.map((m) => `<div>• ${escapeHtml(m.title)} (${m.time || 'Daily'})</div>`).join('')
-        : 'No medicines logged yet.';
-    }
-
-    function speakText(text, rateOverride) {
-      if (localStorage.getItem(KEYS.voice) === 'false' || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = rateOverride || (localStorage.getItem(KEYS.senior) === 'true' ? 0.85 : 1.0);
-      window.speechSynthesis.speak(u);
-    }
-
-    function toggleVoice() {
-      const next = localStorage.getItem(KEYS.voice) === 'false';
-      localStorage.setItem(KEYS.voice, String(next));
-      document.getElementById('voiceBtn').textContent = next ? '🔊 Voice On' : '🔇 Voice Off';
-    }
-
-    function startTaskVoice() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return alert('Speech recognition not supported in this browser.');
-      const rec = new SpeechRec();
-      rec.onresult = (e) => {
-        document.getElementById('taskInput').value = e.results[0][0].transcript;
-        addTaskFromForm();
-      };
-      rec.start();
-    }
-
-    let handsFreeRec = null;
     function toggleHandsFree() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showBanner('Hands-free speech not supported in this browser.'); return; }
       const btn = document.getElementById('handsFreeBtn');
       if (handsFreeRec) {
         handsFreeRec.stop();
         handsFreeRec = null;
-        btn.textContent = '🎧 Hands-Free Off';
+        btn.classList.remove('btn-active');
+        btn.textContent = '🎧 Hands-Free';
         return;
       }
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return alert('Continuous voice commands unavailable in this browser.');
-      handsFreeRec = new SpeechRec();
+      handsFreeRec = new SR();
       handsFreeRec.continuous = true;
       handsFreeRec.onresult = (e) => {
         const cmd = e.results[e.results.length - 1][0].transcript.trim();
-        if (/^read\s+(my\s+)?tasks/i.test(cmd)) readAllTasksAloud();
-        else if (/^start\s+25/i.test(cmd)) startPomodoro(25);
-        else {
+        if (/what time/i.test(cmd)) {
+          speakText('The time is ' + document.getElementById('liveClockDisplay').textContent);
+        } else if (/read my tasks|what is next/i.test(cmd)) {
+          const open = tasks.filter(t => !t.done).slice(0, 3).map(t => t.title).join(', ');
+          speakText(open ? 'Your next tasks are: ' + open : 'You have no pending tasks.');
+        } else if (/^add\s+/i.test(cmd)) {
           document.getElementById('taskInput').value = cmd.replace(/^add\s+/i, '');
           addTaskFromForm();
+          speakText('Added to your list.');
         }
       };
       handsFreeRec.start();
+      btn.classList.add('btn-active');
       btn.textContent = '🎧 Listening...';
+    }
+
+    /* Blade 1: Share Target & Clipboard Intake */
+    function checkIncomingShareParams() {
+      const params = new URLSearchParams(window.location.search);
+      const shared = [params.get('share_title'), params.get('share_text'), params.get('share_url')].filter(Boolean).join(' — ');
+      if (shared) {
+        document.getElementById('taskInput').value = shared;
+        showBanner('📥 Received shared item! Tap Add Task to save.');
+        history.replaceState(null, '', window.location.pathname);
+      }
+      const sc = params.get('shortcut');
+      if (sc === 'scan') openModal('rxModal');
+      if (sc === 'ice') openModal('iceModal');
+      if (sc === 'senior') setSeniorMode(true);
     }
 
     async function pasteClipboardToTask() {
@@ -1485,333 +1239,463 @@
         const txt = await navigator.clipboard.readText();
         if (txt) {
           document.getElementById('taskInput').value = txt;
-          speakText('Pasted from clipboard.');
+          showBanner('📋 Pasted from clipboard! Tap Add Task.');
         }
-      } catch (e) {
-        alert('Tap inside the task box and press Paste.');
+      } catch (e) { showBanner('Tap inside the box and press Ctrl+V / Paste.'); }
+    }
+
+    /* Blade 2: Wake Lock & Bedside OLED Dim */
+    async function toggleWakeLock() {
+      const btn = document.getElementById('wakeBtn');
+      if (wakeLockObj) {
+        await wakeLockObj.release();
+        wakeLockObj = null;
+        btn.classList.remove('btn-active');
+        btn.textContent = '☀️ Keep Awake';
+        return;
+      }
+      try {
+        wakeLockObj = await navigator.wakeLock.request('screen');
+        btn.classList.add('btn-active');
+        btn.textContent = '☀️ Awake On';
+      } catch (e) { showBanner('Screen Wake Lock unavailable on this browser.'); }
+    }
+
+    function openBedsideDim() {
+      const nextMed = tasks.find(t => !t.done && t.time);
+      document.getElementById('bedsideNextMed').textContent = nextMed
+        ? 'Next Reminder: ' + nextMed.title + ' at ' + nextMed.time + ' (Tap screen to exit)'
+        : 'Screen dimmed for night comfort. Tap anywhere to wake.';
+      document.getElementById('bedsideOverlay').classList.add('open');
+    }
+    function closeBedsideDim() { document.getElementById('bedsideOverlay').classList.remove('open'); }
+
+    /* Blade 4: Emergency ICE Card */
+    function loadIceCard() {
+      document.getElementById('iceName').value = iceData.name || '';
+      document.getElementById('iceBloodAllergy').value = iceData.allergy || '';
+      document.getElementById('iceFamilyName').value = iceData.famName || '';
+      document.getElementById('iceFamilyPhone').value = iceData.famPhone || '';
+      document.getElementById('iceDoctorName').value = iceData.docName || '';
+      document.getElementById('iceDoctorPhone').value = iceData.docPhone || '';
+      document.getElementById('callFamilyBtn').href = 'tel:' + (iceData.famPhone || '');
+      document.getElementById('callDoctorBtn').href = 'tel:' + (iceData.docPhone || '');
+      const meds = tasks.filter(t => t.repeat !== 'none').map(t => '• ' + t.title + (t.time ? ' (' + t.time + ')' : '')).join('<br>');
+      document.getElementById('iceMedsList').innerHTML = meds || 'No recurring medicines saved yet.';
+    }
+
+    function saveIceCard() {
+      iceData = {
+        name: document.getElementById('iceName').value.trim(),
+        allergy: document.getElementById('iceBloodAllergy').value.trim(),
+        famName: document.getElementById('iceFamilyName').value.trim(),
+        famPhone: document.getElementById('iceFamilyPhone').value.trim(),
+        docName: document.getElementById('iceDoctorName').value.trim(),
+        docPhone: document.getElementById('iceDoctorPhone').value.trim()
+      };
+      localStorage.setItem(KEYS.ice, JSON.stringify(iceData));
+      loadIceCard();
+      showBanner('🆘 Emergency ICE Card saved!');
+    }
+
+    /* Blade 5: App Icon Task Badge Counter */
+    function updateAppBadge() {
+      const remaining = tasks.filter(t => !t.done).length;
+      if ('setAppBadge' in navigator) {
+        remaining > 0 ? navigator.setAppBadge(remaining).catch(() => {}) : navigator.clearAppBadge().catch(() => {});
       }
     }
 
-    function playChime(urgent) {
+    /* QR Code Cross-Device Sync & Link Transfer */
+    function buildSyncPayloadUrl() {
+      const payload = { tasks, alarms, notes, doseLog, contacts, iceData };
+      const json = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return window.location.origin + window.location.pathname + '#import=' + b64;
+    }
+
+    function prepareSyncModal() {
+      const url = buildSyncPayloadUrl();
+      document.getElementById('syncUrlOutput').value = url;
+      const canvas = document.getElementById('qrCanvas');
+      if (window.QRCode && url.length < 2200) {
+        QRCode.toCanvas(canvas, url, { width: 210, margin: 1 }, () => {});
+      } else {
+        const ctx = canvas.getContext('2d');
+        canvas.width = 210; canvas.height = 60;
+        ctx.fillStyle = '#18181b'; ctx.font = '13px sans-serif';
+        ctx.fillText('Payload large — use Copy Link', 12, 34);
+      }
+    }
+
+    function copySyncLink() {
+      const inp = document.getElementById('syncUrlOutput');
+      inp.select();
+      navigator.clipboard.writeText(inp.value).catch(() => document.execCommand('copy'));
+      showBanner('📋 Sync link copied!');
+    }
+
+    function checkIncomingImportHash() {
+      if (!window.location.hash.startsWith('#import=')) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = urgent ? 'sawtooth' : 'sine';
-        osc.frequency.setValueAtTime(urgent ? 880 : 587.33, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + (urgent ? 0.65 : 0.35));
-      } catch (e) {}
-    }
-
-    /* Pomodoro & Live Clock */
-    function startPomodoro(mins) {
-      clearInterval(pomoInterval);
-      pomoSecondsLeft = mins * 60;
-      document.getElementById('pomoHeaderPill').style.display = 'inline-block';
-      updatePomoDisplay();
-      pomoInterval = setInterval(() => {
-        pomoSecondsLeft--;
-        updatePomoDisplay();
-        if (pomoSecondsLeft <= 0) {
-          clearInterval(pomoInterval);
-          playChime(false);
-          speakText('Timer complete! Great job.');
-          const count = parseInt(localStorage.getItem(KEYS.pomoStats) || '0', 10) + 1;
-          localStorage.setItem(KEYS.pomoStats, String(count));
-          document.getElementById('pomoTodayCount').textContent = count;
-        }
-      }, 1000);
-    }
-
-    function stopPomodoro() {
-      clearInterval(pomoInterval);
-      document.getElementById('pomoHeaderPill').style.display = 'none';
-      document.getElementById('pomoTimerDisplay').textContent = '25:00';
-    }
-
-    function updatePomoDisplay() {
-      const m = String(Math.floor(pomoSecondsLeft / 60)).padStart(2, '0');
-      const s = String(pomoSecondsLeft % 60).padStart(2, '0');
-      const str = `${m}:${s}`;
-      document.getElementById('pomoTimerDisplay').textContent = str;
-      document.getElementById('pomoHeaderPill').textContent = '🍅 ' + str;
-    }
-
-    function tickClockAndAlarms() {
-      const now = new Date();
-      const use24 = localStorage.getItem(KEYS.clock24) === 'true';
-      const timeFmt = now.toLocaleTimeString([], { hour12: !use24, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const shortFmt = now.toLocaleTimeString([], { hour12: !use24, hour: '2-digit', minute: '2-digit' });
-      document.getElementById('liveClockDisplay').textContent = timeFmt;
-      document.getElementById('bedsideClock').textContent = shortFmt;
-      document.getElementById('liveDateDisplay').textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-
-      const todayStr = now.toISOString().slice(0, 10);
-      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-      tasks.forEach((t) => {
-        if (!t.done && t.time === hhmm && (!t.date || t.date === todayStr) && t.lastTriggered !== todayStr + ' ' + hhmm) {
-          t.lastTriggered = todayStr + ' ' + hhmm;
+        let b64 = window.location.hash.slice(8).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        history.replaceState(null, '', window.location.pathname);
+        if (confirm('Incoming SiTa schedule detected! Click OK to MERGE with your current items (or Cancel to ignore).')) {
+          if (Array.isArray(data.tasks)) tasks = [...data.tasks, ...tasks];
+          if (Array.isArray(data.alarms)) alarms = [...data.alarms, ...alarms];
+          if (Array.isArray(data.notes)) notes = [...data.notes, ...notes];
+          if (Array.isArray(data.contacts)) contacts = [...data.contacts, ...contacts];
           saveAll();
-          activeAlarmTask = t;
-          document.getElementById('alarmModalTitle').textContent = t.title;
-          document.getElementById('alarmModalLoc').innerHTML = buildLocationHtml(t.location);
-          openModal('alarmModal');
-          playChime(true);
-          speakText('Reminder: ' + t.title + (t.location ? '. Location: ' + t.location : ''));
-          window.SiTaPlugins.emit('onAlarmRing', t);
+          renderAll();
+          showBanner('✅ Merged synced items onto this device!');
         }
+      } catch (e) { history.replaceState(null, '', window.location.pathname); }
+    }
+
+    async function startQrCameraScan() {
+      const video = document.getElementById('qrVideo');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        await video.play();
+        const detector = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+        const scanLoop = async () => {
+          if (video.style.display === 'none') return;
+          if (detector) {
+            const codes = await detector.detect(video).catch(() => []);
+            if (codes.length && codes[0].rawValue.includes('#import=')) {
+              stream.getTracks().forEach(t => t.stop());
+              video.style.display = 'none';
+              window.location.hash = codes[0].rawValue.split('#')[1];
+              checkIncomingImportHash();
+              closeModal('syncModal');
+              return;
+            }
+          }
+          requestAnimationFrame(scanLoop);
+        };
+        scanLoop();
+      } catch (e) { showBanner('Camera permission unavailable—paste the sync link instead.'); }
+    }
+
+    /* Camera Prescription / Doctor's Order Scanner */
+    async function processRxImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById('rxStatus');
+      status.textContent = '⏳ Reading image text on-device...';
+      if (!window.Tesseract) {
+        status.textContent = 'Offline OCR engine still loading—you can type or dictate the label below.';
+        return;
+      }
+      try {
+        const res = await Tesseract.recognize(file, 'eng');
+        const cleaned = res.data.text.replace(/\s+/g, ' ').trim();
+        document.getElementById('rxExtractedText').value = cleaned;
+        status.textContent = '✅ Text extracted! Please verify carefully before adding.';
+        speakText(cleaned, 0.85);
+      } catch (err) {
+        status.textContent = 'Could not read photo clearly—please retake in bright light.';
+      }
+    }
+
+    function confirmRxToTask() {
+      const txt = document.getElementById('rxExtractedText').value.trim();
+      if (!txt) return;
+      document.getElementById('taskInput').value = txt;
+      addTaskFromForm();
+      closeModal('rxModal');
+      showBanner('💊 Verified prescription added to your schedule!');
+    }
+
+    /* Battery Watchdog (30% -> 2% steps -> 10% Chime) */
+    function initBatteryWatchdog() {
+      if (!('getBattery' in navigator)) {
+        document.getElementById('batteryStatusText').textContent = 'Use Test buttons below on desktop browsers.';
+        return;
+      }
+      navigator.getBattery().then(bat => {
+        const evaluate = () => {
+          const pct = Math.round(bat.level * 100);
+          document.getElementById('batteryStatusText').textContent = `Current Battery: ${pct}% (${bat.charging ? 'Charging' : 'On Battery'})`;
+          if (localStorage.getItem(KEYS.battery) === 'off' || bat.charging) return;
+          if (pct <= 10 && lastBatteryAlertPct > pct) {
+            lastBatteryAlertPct = pct;
+            playChime(true);
+            speakText(`Urgent battery warning: ${pct} percent remaining. Please plug in your charger now.`);
+            showBanner(`🪫 URGENT: Battery at ${pct}%! Plug in charger now.`);
+          } else if (pct <= 30 && pct <= lastBatteryAlertPct - 2) {
+            lastBatteryAlertPct = pct;
+            speakText(`Battery reminder: ${pct} percent remaining.`);
+            showBanner(`🔋 Battery at ${pct}% — consider charging soon.`);
+          }
+        };
+        bat.addEventListener('levelchange', evaluate);
+        bat.addEventListener('chargingchange', evaluate);
+        evaluate();
       });
     }
 
-    function completeRingingAlarm() {
-      if (activeAlarmTask) toggleTaskDone(activeAlarmTask.id);
-      closeModal('alarmModal');
+    function simulateBattery(pct) {
+      if (pct <= 10) {
+        playChime(true);
+        speakText('Urgent battery warning: 10 percent remaining. Please plug in your charger now.');
+        showBanner('🪫 TEST ALERT: Battery at 10%! Chime & voice triggered.');
+      } else {
+        speakText('Battery reminder: 30 percent remaining.');
+        showBanner('🔋 TEST NOTICE: Battery at 30% — reminders repeat every 2% drop.');
+      }
     }
 
-    function snoozeRingingAlarm() {
-      if (activeAlarmTask) {
-        const d = new Date(Date.now() + 5 * 60000);
-        activeAlarmTask.time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    /* Address Contacts (.vcf import) */
+    function addContact() {
+      const name = document.getElementById('contactNameInput').value.trim();
+      const addr = document.getElementById('contactAddrInput').value.trim();
+      if (!name || !addr) return;
+      contacts.unshift({ id: 'c_' + Date.now(), name, addr });
+      document.getElementById('contactNameInput').value = '';
+      document.getElementById('contactAddrInput').value = '';
+      saveAll();
+      renderContacts();
+    }
+
+    function importVcf(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const blocks = String(reader.result).split('END:VCARD');
+        blocks.forEach(b => {
+          const fn = (b.match(/FN:(.+)/i) || [])[1];
+          const adr = (b.match(/ADR[^:]*:(.+)/i) || [])[1];
+          if (fn && adr) contacts.unshift({ id: 'c_' + Math.random(), name: fn.trim(), addr: adr.replace(/;/g, ' ').trim() });
+        });
         saveAll();
-      }
-      closeModal('alarmModal');
+        renderContacts();
+        showBanner('📇 Imported vCard places!');
+      };
+      reader.readAsText(file);
     }
 
-    /* Sticky Notes */
-    function addStickyNote() {
-      const text = document.getElementById('noteInput').value.trim();
-      if (!text) return;
-      notes.unshift({ id: Date.now().toString(36), text, color: document.getElementById('noteColor').value });
-      document.getElementById('noteInput').value = '';
-      saveAll();
-    }
-
-    function startNoteVoice() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return;
-      const rec = new SpeechRec();
-      rec.onresult = (e) => { document.getElementById('noteInput').value = e.results[0][0].transcript; };
-      rec.start();
-    }
-
-    function deleteNote(id) {
-      notes = notes.filter((n) => n.id !== id);
-      saveAll();
-    }
-
-    /* Calendar */
-    function shiftMonth(delta) {
-      calViewDate.setMonth(calViewDate.getMonth() + delta);
-      renderCalendar();
-    }
-    function jumpCalendarYear() {
-      const y = parseInt(document.getElementById('calYearInput').value, 10);
-      if (!isNaN(y)) { calViewDate.setFullYear(y); renderCalendar(); }
-    }
-    function renderCalendar() {
-      const y = calViewDate.getFullYear();
-      const m = calViewDate.getMonth();
-      document.getElementById('calYearInput').value = y;
-      document.getElementById('calMonthLabel').textContent = calViewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-      const firstDay = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const todayStr = new Date().toISOString().slice(0, 10);
-      let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d) => `<div style="text-align:center;font-weight:800;">${d}</div>`).join('');
-      for (let i = 0; i < firstDay; i++) html += '<div></div>';
-      for (let day = 1; day <= daysInMonth; day++) {
-        const ds = `${String(y).padStart(4, '0')}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const hasTask = tasks.some((t) => t.date === ds || t.repeat === 'daily');
-        html += `<div class="cal-day ${ds === todayStr ? 'today' : ''}" onclick="showDayAgenda('${ds}')">${day}${hasTask ? '<div class="cal-dot"></div>' : ''}</div>`;
-      }
-      document.getElementById('calGrid').innerHTML = html;
-    }
-    function showDayAgenda(ds) {
-      const list = tasks.filter((t) => t.date === ds || t.repeat === 'daily');
-      document.getElementById('calDayAgenda').innerHTML = `<h3>Agenda for ${ds}</h3>` +
-        (list.length ? list.map((t) => `<div class="task-item"><strong>${escapeHtml(t.title)}</strong> ${t.time || ''}</div>`).join('') : '<p>No items on this date.</p>');
-    }
-
-    /* Render Everything */
-    function renderAll() {
-      const openTasks = tasks.filter((t) => !t.done);
-      document.getElementById('activeCount').textContent = openTasks.length;
-      document.getElementById('taskList').innerHTML = tasks.length
-        ? tasks.map((t) => `
-            <div class="task-item ${t.done ? 'done' : ''}">
-              <div class="task-top">
-                <div>
-                  <div class="task-title">${escapeHtml(t.title)}</div>
-                  <div style="margin-top:4px;">
-                    ${t.date ? `<span class="badge">📅 ${t.date}</span>` : ''}
-                    ${t.time ? `<span class="badge">⏰ ${t.time}</span>` : ''}
-                    ${t.repeat !== 'none' ? `<span class="badge">🔁 ${t.repeat}</span>` : ''}
-                    ${t.streak ? `<span class="badge">🔥 ${t.streak}</span>` : ''}
-                    ${buildLocationHtml(t.location)}
-                  </div>
-                </div>
-                <div class="row no-print">
-                  <button type="button" class="btn btn-sm btn-success" onclick="toggleTaskDone('${t.id}')">${t.done ? '↩️ Undo' : '✅ Done'}</button>
-                  <button type="button" class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">🗑️</button>
-                </div>
-              </div>
-            </div>`).join('')
-        : '<p>No tasks yet. Type, speak, or scan a doctor\'s order above!</p>';
-
-      document.getElementById('doseCount').textContent = doseLog.length;
-      document.getElementById('doseLogList').innerHTML = doseLog.length
-        ? doseLog.map((d) => `<div style="padding:6px 0; border-bottom:1px solid var(--border);">✅ <strong>${escapeHtml(d.title)}</strong> — ${escapeHtml(d.timestamp)}</div>`).join('')
-        : '<p style="color:var(--muted);">Completed medicines and recurring routines log here automatically.</p>';
-
-      document.getElementById('notesWall').innerHTML = notes.map((n) => `
-        <div class="note-card ${n.color}">
-          <p style="font-weight:700; white-space:pre-wrap;">${escapeHtml(n.text)}</p>
-          <div class="row no-print" style="margin-top:10px;">
-            <button type="button" class="btn btn-sm" onclick="speakText(${JSON.stringify(n.text)})">🔊 Read</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteNote('${n.id}')">🗑️</button>
-          </div>
-        </div>`).join('');
-
-      document.getElementById('contactsList').innerHTML = contacts.map((c) => `
+    function renderContacts() {
+      document.getElementById('contactsList').innerHTML = contacts.map(c => `
         <div class="task-item">
-          <strong>${escapeHtml(c.name)}</strong> ${c.phone ? '• ' + escapeHtml(c.phone) : ''}
-          <div>${buildLocationHtml(c.address)}</div>
-        </div>`).join('');
-
-      document.getElementById('taskContactSelect').innerHTML = '<option value="">-- Select Saved Contact / Place --</option>' +
-        contacts.filter((c) => c.address).map((c) => `<option value="${escapeHtml(c.address)}">${escapeHtml(c.name)} (${escapeHtml(c.address)})</option>`).join('');
-
-      renderCalendar();
-      renderSeniorCards();
+          <div><strong>${escapeHtml(c.name)}</strong><div class="muted">${escapeHtml(c.addr)}</div></div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="document.getElementById('taskLocation').value=${JSON.stringify(c.addr)};closeModal('toolsDrawerModal');showBanner('📍 Address attached to task!');">Use</button>
+        </div>
+      `).join('');
     }
 
-    function readAllTasksAloud() {
-      const open = tasks.filter((t) => !t.done);
-      speakText(open.length ? open.map((t) => t.title + (t.time ? ' at ' + t.time : '')).join('. ') : 'You have no pending tasks.');
+    /* Grandparent AI-Ready Mode Helpers */
+    function toggleSeniorMode() {
+      setSeniorMode(!document.documentElement.classList.contains('senior-active'));
     }
 
-    function clearDoseLog() {
-      if (confirm('Clear dose history log?')) { doseLog = []; saveAll(); }
+    function setSeniorMode(enable) {
+      document.documentElement.classList.toggle('senior-active', enable);
+      localStorage.setItem(KEYS.senior, enable ? '1' : '0');
+      document.getElementById('seniorToggleBtn').textContent = enable ? '🧰 Standard Mode' : '👴 Grandparent Mode';
+      if (enable) seniorShowPanel('meds');
     }
 
-    async function saveWorkspaceToFile() {
-      const blob = new Blob([JSON.stringify({ tasks, notes, doseLog, contacts, iceProfile }, null, 2)], { type: 'application/json' });
-      if ('showSaveFilePicker' in window) {
-        try {
-          const handle = await window.showSaveFilePicker({ suggestedName: 'sita-v1.7.0-workspace.json' });
-          const writable = await handle.createWritable();
-          await writable.write(blob);
-          await writable.close();
-          alert('Workspace saved directly to your chosen folder!');
-          return;
-        } catch (e) {}
+    function toggleSeniorLock() {
+      const locked = localStorage.getItem(KEYS.seniorLock) === '1';
+      localStorage.setItem(KEYS.seniorLock, locked ? '0' : '1');
+      document.getElementById('lockLayoutBtn').textContent = locked ? '🔓 Layout Unlocked' : '🔒 Layout Locked';
+    }
+
+    function seniorShowPanel(type) {
+      const out = document.getElementById('seniorPanelOutput');
+      if (type === 'meds') {
+        const meds = tasks.filter(t => t.repeat !== 'none' || /med|pill|vitamin/i.test(t.title));
+        out.innerHTML = '<h3>💊 My Medicines</h3>' + (meds.length
+          ? meds.map(m => `<div class="task-item"><strong>${escapeHtml(m.title)} (${m.time || 'Today'})</strong>
+              <button type="button" class="btn btn-primary" onclick="toggleTaskDone('${m.id}');seniorShowPanel('meds');">${m.done ? '✅ Taken!' : 'Tap When Taken'}</button></div>`).join('')
+          : '<p>No medicines listed yet. Ask family to scan your bottle or tap + Morning Meds.</p>');
+      } else {
+        const todayItems = tasks.filter(t => !t.done);
+        out.innerHTML = '<h3>📅 Today\'s Schedule</h3>' + (todayItems.length
+          ? todayItems.map(t => `<div class="task-item"><strong>${escapeHtml(t.title)} ${t.time ? 'at ' + t.time : ''}</strong>
+              <button type="button" class="btn btn-primary" onclick="toggleTaskDone('${t.id}');seniorShowPanel('schedule');">✅ Done</button></div>`).join('')
+          : '<p>Everything for today is finished! Great job.</p>');
       }
+    }
+
+    function seniorAskSiTa() {
+      const next = tasks.find(t => !t.done);
+      const msg = next
+        ? `Hello! Your next item is ${next.title}${next.time ? ' at ' + next.time : ''}. You are doing great today.`
+        : 'Hello! All of your medicines and tasks for today are complete.';
+      document.getElementById('seniorPanelOutput').innerHTML = `<h3>🗣️ SiTa Says:</h3><p style="font-size:1.15em;">${msg}</p>`;
+      speakText(msg, 0.85);
+    }
+
+    function seniorCheckIn() {
+      doseLog.unshift({ title: '💚 Family Check-In: I Took My Meds / I\'m Good', time: new Date().toLocaleString() });
+      saveAll();
+      speakText('Wonderful! Your check-in has been recorded.', 0.85);
+      showBanner('💚 Check-in saved! You can also text family via Call Family / Help.');
+    }
+
+    function checkMessageSafety() {
+      const msg = document.getElementById('scamInput').value.trim();
+      const flags = [];
+      if (/gift\s*card|wire\s*transfer|crypto|bitcoin|zelle|venmo/i.test(msg)) flags.push('Asks for unusual payment (gift cards, wire, or crypto)');
+      if (/urgent|immediately|suspended|arrest|irs|social\s*security|password|pin\s*code|verification\s*code/i.test(msg)) flags.push('Creates fake urgency or asks for secret codes/passwords');
+      if (/http:\/\/|bit\.ly|tinyurl/i.test(msg)) flags.push('Contains a shortened or unverified web link');
+      const res = document.getElementById('scamResult');
+      if (!msg) { res.textContent = 'Please paste a message first.'; return; }
+      if (flags.length) {
+        res.innerHTML = '⚠️ <strong>STOP — Likely Scam Warning:</strong><ul>' + flags.map(f => '<li>' + f + '</li>').join('') + '</ul>Do NOT click links or share codes. Call your family contact first.';
+        speakText('Warning. This message looks unsafe. Do not reply or share codes. Call your family contact first.', 0.85);
+      } else {
+        res.innerHTML = '✅ <strong>No obvious scam words found</strong> — still never share bank PINs or one-time codes with anyone.';
+        speakText('No obvious scam words were found, but never share passwords or codes.', 0.85);
+      }
+    }
+
+    async function pasteToScam() {
+      try { document.getElementById('scamInput').value = await navigator.clipboard.readText(); checkMessageSafety(); } catch (e) {}
+    }
+
+    /* Navigation, Modals & Toggles */
+    function switchTab(tab) {
+      ['today', 'calendar', 'clock', 'notes'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'calendar') renderCalendar();
+    }
+
+    function openModal(id) {
+      if (id === 'syncModal') prepareSyncModal();
+      if (id === 'iceModal') loadIceCard();
+      if (id === 'doseLogModal') {
+        document.getElementById('doseLogList').innerHTML = doseLog.length
+          ? doseLog.map(d => `<div class="badge" style="display:block; margin-bottom:6px; padding:8px;">✅ ${escapeHtml(d.title)} — ${d.time}</div>`).join('')
+          : '<span class="muted">No doses logged yet.</span>';
+      }
+      if (id === 'toolsDrawerModal') renderContacts();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (id === 'syncModal') {
+        const v = document.getElementById('qrVideo');
+        if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop());
+        v.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(KEYS.theme, next);
+      document.getElementById('themeBtn').textContent = next === 'light' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function cycleScale() {
+      const order = ['1', '1.2', '1.4'];
+      const labels = { '1': 'A', '1.2': 'A+', '1.4': 'A++' };
+      const cur = document.documentElement.getAttribute('data-scale') || '1';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      document.documentElement.setAttribute('data-scale', next);
+      localStorage.setItem(KEYS.scale, next);
+      document.getElementById('scaleLabel').textContent = labels[next];
+    }
+
+    function toggleVoiceAloud() {
+      const next = localStorage.getItem(KEYS.voice) === 'off' ? 'on' : 'off';
+      localStorage.setItem(KEYS.voice, next);
+      document.getElementById('voiceToggleBtn').textContent = next === 'on' ? '🔊 Voice On' : '🔇 Voice Off';
+    }
+
+    function toggleBatteryWatch() {
+      const next = localStorage.getItem(KEYS.battery) === 'off' ? 'on' : 'off';
+      localStorage.setItem(KEYS.battery, next);
+      document.getElementById('batteryToggleBtn').textContent = next === 'on' ? '🔋 Battery On' : '🪫 Battery Off';
+    }
+
+    function toggleNavAssist() {
+      const next = localStorage.getItem(KEYS.nav) === 'off' ? 'on' : 'off';
+      localStorage.setItem(KEYS.nav, next);
+      document.getElementById('navToggleBtn').textContent = next === 'on' ? '🗺️ Nav On' : '🗺️ Nav Off';
+      renderTasks();
+    }
+
+    function exportWorkspaceFile() {
+      const blob = new Blob([JSON.stringify({ tasks, alarms, notes, doseLog, contacts, iceData }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'sita-v1.7.0-workspace.json';
+      a.download = 'sita-v1.7.0-backup.json';
       a.click();
     }
 
-    /* UI Helpers */
-    function switchTab(tab) {
-      ['today', 'calendar', 'clock', 'notes'].forEach((t) => {
-        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
-      });
-      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    function showBanner(msg) {
+      document.getElementById('alertBannerText').textContent = msg;
+      document.getElementById('alertBanner').classList.add('show');
     }
-    function openModal(id) {
-      if (id === 'syncModal') generateSyncPayload(false);
-      if (id === 'iceModal') refreshIceModal();
-      document.getElementById(id).classList.add('open');
-    }
-    function closeModal(id) {
-      if (id === 'syncModal') stopQrScanner();
-      document.getElementById(id).classList.remove('open');
-    }
-    function toggleTheme() {
-      const dark = !document.body.classList.contains('dark');
-      document.body.classList.toggle('dark', dark);
-      localStorage.setItem(KEYS.theme, dark ? 'dark' : 'light');
-      document.getElementById('themeBtn').textContent = dark ? '🌙 Dark' : '☀️ Light';
-    }
-    function cycleScale() {
-      const steps = [1, 1.15, 1.3];
-      const labels = ['A', 'A+', 'A++'];
-      const cur = parseFloat(localStorage.getItem(KEYS.scale) || '1');
-      const idx = (steps.indexOf(cur) + 1) % steps.length;
-      document.documentElement.style.setProperty('--scale', steps[idx]);
-      localStorage.setItem(KEYS.scale, String(steps[idx]));
-      document.getElementById('scaleLabel').textContent = labels[idx];
-    }
-    function toggleNavAssist() {
-      const next = localStorage.getItem(KEYS.nav) === 'false';
-      localStorage.setItem(KEYS.nav, String(next));
-      document.getElementById('navBtn').textContent = next ? '🗺️ Nav On' : '🗺️ Nav Off';
-      document.getElementById('navToggleBtn').textContent = next ? '🗺️ Navigator On' : '🗺️ Navigator Off';
-      renderAll();
-    }
-    function toggleClockFormat() {
-      localStorage.setItem(KEYS.clock24, String(localStorage.getItem(KEYS.clock24) !== 'true'));
-      tickClockAndAlarms();
-    }
-    function updateAppBadge() {
-      if ('setAppBadge' in navigator) {
-        const count = tasks.filter((t) => !t.done).length;
-        count > 0 ? navigator.setAppBadge(count).catch(() => {}) : navigator.clearAppBadge().catch(() => {});
-      }
-    }
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function hideBanner() { document.getElementById('alertBanner').classList.remove('show'); }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    /* PWA Install & Service Worker */
+    function renderAll() {
+      renderTasks();
+      renderCalendar();
+      renderAlarms();
+      renderNotes();
+      updateAppBadge();
+    }
+
+    /* PWA Install Prompt & Dual-Mode Service Worker Registration */
+    let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
-      deferredInstallPrompt = e;
+      deferredPrompt = e;
       document.getElementById('installBtn').style.display = 'inline-flex';
     });
     async function triggerInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
       document.getElementById('installBtn').style.display = 'none';
     }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}));
     }
 
-    /* Boot Sequence (Supports ?senior=1, senior-care.* hostname, OS Share Target & #import=) */
-    (function boot() {
-      if (localStorage.getItem(KEYS.theme) === 'dark') {
-        document.body.classList.add('dark');
-        document.getElementById('themeBtn').textContent = '🌙 Dark';
-      }
-      const savedScale = parseFloat(localStorage.getItem(KEYS.scale) || '1');
-      document.documentElement.style.setProperty('--scale', savedScale);
-      document.getElementById('pomoTodayCount').textContent = localStorage.getItem(KEYS.pomoStats) || '0';
-      document.getElementById('taskDate').value = new Date().toISOString().slice(0, 10);
+    /* Bootstrap Preferences & Initial Render */
+    (function init() {
+      const savedTheme = localStorage.getItem(KEYS.theme) || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      document.getElementById('themeBtn').textContent = savedTheme === 'light' ? '☀️ Light' : '🌙 Dark';
 
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('senior') === '1' || window.location.hostname.startsWith('senior-care.')) {
-        localStorage.setItem(KEYS.senior, 'true');
-      }
-      const shared = [params.get('share_title'), params.get('share_text'), params.get('share_url')].filter(Boolean).join(' ');
-      if (shared) {
-        document.getElementById('taskInput').value = shared;
-        history.replaceState(null, '', window.location.pathname);
-      }
-      if (params.get('quick') === 'scan') setTimeout(() => openScanOrderModal(false), 300);
-      if (params.get('quick') === 'pomo') { switchTab('clock'); startPomodoro(25); }
+      const savedScale = localStorage.getItem(KEYS.scale) || '1';
+      document.documentElement.setAttribute('data-scale', savedScale);
+      document.getElementById('scaleLabel').textContent = { '1': 'A', '1.2': 'A+', '1.4': 'A++' }[savedScale] || 'A';
 
-      handleIncomingUrl(window.location.href);
-      applySeniorModeUI();
-      saveAll();
+      if (localStorage.getItem(KEYS.voice) === 'off') document.getElementById('voiceToggleBtn').textContent = '🔇 Voice Off';
+      if (localStorage.getItem(KEYS.battery) === 'off') document.getElementById('batteryToggleBtn').textContent = '🪫 Battery Off';
+      if (localStorage.getItem(KEYS.nav) === 'off') document.getElementById('navToggleBtn').textContent = '🗺️ Nav Off';
+      if (localStorage.getItem(KEYS.senior) === '1') setSeniorMode(true);
+
+      document.getElementById('taskDate').value = todayISO();
+      document.getElementById('pomoCountBadge').textContent = pomoStats.date === todayISO() ? pomoStats.count : 0;
+
+      checkIncomingImportHash();
+      checkIncomingShareParams();
       initBatteryWatchdog();
-      tickClockAndAlarms();
-      setInterval(tickClockAndAlarms, 1000);
+      renderAll();
+      updateClockTick();
+      setInterval(updateClockTick, 1000);
     })();
   </script>
 </body>
