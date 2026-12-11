@@ -1,6 +1,6 @@
-/* SiTa v1.7.0 Service Worker — Offline PWA Cache & Lazy OCR/QR Asset Caching */
+/* SiTa v1.7.0 Service Worker — Offline Cache & Mobile PWA Support */
 const CACHE_NAME = 'sita-pwa-cache-v1.7.0';
-const CORE_ASSETS = [
+const ASSETS = [
   './',
   './index.html',
   './manifest.json',
@@ -10,7 +10,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS).catch(() => Promise.resolve()))
+      .then((cache) => cache.addAll(ASSETS).catch(() => Promise.resolve()))
       .then(() => self.skipWaiting())
   );
 });
@@ -26,17 +26,17 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
+    caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-          return networkResponse;
+          return response;
         })
-        .catch(() => cachedResponse);
-      return cachedResponse || networkFetch;
+        .catch(() => cached);
+      return cached || networkFetch;
     })
   );
 });

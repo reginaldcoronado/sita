@@ -6,6 +6,20 @@ All notable changes to \*\*SiTa (Smart Integrated Task \& Triage Assistant)\*\* 
 
 Versioning follows \[Semantic Versioning](https://semver.org/) (`v1.0.0` marks the standalone spin-out from \*\*Simple To-Do Assistant v13\*\*).
 
+## [v1.7.0] — 2026-12-11 (Swiss Army Knife Blades, QR Sync, Rx Scanner & 1-Tap Grandparent Mode)
+
+### Added
+* **QR Code Cross-Device Sync (`📲 Sync` Modal):** Generates a live scannable QR code for `#import=...` schedule transfers alongside a camera QR scanner (`BarcodeDetector` / `jsQR`) for 1-second desktop-to-phone handoffs.
+* **Camera Prescription / Doctor's Order Scanner (`💊 Scan Order`):** Snaps a photo of a pill bottle or discharge sheet, runs client-side OCR (`Tesseract.js`), parses schedules via `parseNaturalTask()`, and requires human verification before saving to `sita_tasks_v1` and `sita_dose_log_v1`.
+* **5 Swiss Army Knife Blades:**
+  1. OS `share_target` receiver in `manifest.json` + 1-tap `📋 Paste Clipboard` intake.
+  2. Screen Wake Lock (`navigator.wakeLock.request('screen')`) + 1-tap `🌑 Bedside Dim` OLED clock overlay.
+  3. Hands-Free Voice Command Mode (`🎧 Hands-Free Listen` via `SpeechRecognition`).
+  4. Emergency & Doctor ICE Card (`🆘 ICE Card` synced with `sita_dose_log_v1` + 1-tap `tel:` / `sms:`).
+  5. PWA App Icon shortcuts in `manifest.json` + live task badge counter (`navigator.setAppBadge()`).
+* **1-Tap Grandparent AI-Ready Mode (`sita_senior_mode_v1`):** Switches between the full Swiss Army Knife dashboard and an XL `22px+` senior layout (`64px` icon+label buttons, **💊 My Medicines**, **📅 Today's Schedule**, **📞 Call Family / Help**, **Ask SiTa** at `0.85x` speech rate, **Read This For Me** magnifier, **Is This Safe?** anti-scam checker, 10-second `↩️ Undo`, and `🔒 Lock Layout`).
+* **Dormant Private Lab Plug-In Hook (`window.SiTaPlugins`):** Ready for `reginaldcoronado/sita-pro-lab` (`v1.8.0`) event callbacks (`onTaskParsed`, `onAlarmRing`, `onIncomingEmail`, `onIncomingCall`).
+
 ## [v1.7.0] — 2026-12-11 (Swiss Army Knife PWA, QR Sync, Prescription OCR & Grandparent AI-Ready Mode)
 
 ### Added
